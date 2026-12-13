@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ko" data-public="1">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c111d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="이브나">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>가이드 촬영</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --line:#e4e7ec; --ink:#101828; --sub:#667085; --ok:#12b76a; --warn:#f79009; --bad:#f04438; --pri:#3b5bdb;
+    /* 상태 글자색(좋음/주의/눈에 띔)과 칩 배경, 그래프 색 — 어두운 모드에서 따로 정한다 */
+    --goodT:#067647; --warnT:#b54708; --badT:#b42318; --okBg:#ecfdf3; --okLine:#abefc6; --noBg:#fef3f2; --noLine:#fecdca;
+    --btn:#fff; --series:#3b5bdb; --grid:#e4e7ec; --band:#98a2b3; color-scheme: light dark; }
+  /* 어두운 모드: 같은 색 계열에서 단계만 바꾼다(자동 반전 아님). 글자 대비 4.5:1 이상 */
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0c111d; --card:#161b26; --line:#333741; --ink:#f5f5f6; --sub:#94969c; --pri:#5b7cf0;
+      --goodT:#47cd89; --warnT:#fdb022; --badT:#f97066; --okBg:#053321; --okLine:#085d3a; --noBg:#55160c; --noLine:#912018;
+      --btn:#1f242f; --series:#7c95f5; --grid:#333741; --band:#85888e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px; display:grid; grid-template-columns: minmax(0,1fr) 340px; gap: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } .sub { color:var(--sub); font-size: 13px; margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .stage { position:relative; aspect-ratio: 3/4; max-height: 72vh; margin: 0 auto; background:#111; border-radius:12px; overflow:hidden; }
+  .stage video, .stage canvas.src { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  .stage canvas.ov { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .hint { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); background:rgba(16,24,40,.78); color:#fff; padding:10px 16px; border-radius:999px; font-size:15px; font-weight:600; white-space:nowrap; }
+  .hint.ok { background: rgba(18,183,106,.92); }
+  .tag { position:absolute; top:12px; left:12px; background:rgba(255,255,255,.9); font-size:12px; padding:4px 8px; border-radius:6px; color:#475467; } /* 카메라 위 흰 바탕 고정이라 글자색도 고정 */
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .chip { font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--sub); background:var(--btn); }
+  .coach { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--noBg); border: 1px solid var(--noLine); color: var(--ink); font-size: 13px; line-height: 1.5; }
+  .coach[hidden] { display: none; }
+  .chip.ok { border-color:var(--okLine); background:var(--okBg); color:var(--goodT); }
+  .chip.no { border-color:var(--noLine); background:var(--noBg); color:var(--badT); }
+  .btn { border:1px solid var(--line); background:var(--btn); border-radius:8px; padding:8px 12px; font-size:13px; cursor:pointer; color:var(--ink); }
+  .btn.pri { background:var(--pri); border-color:var(--pri); color:#fff; }
+  .btn[hidden] { display:none; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { padding:6px 4px; border-bottom:1px solid var(--line); text-align:right; } td:first-child, th:first-child { text-align:left; }
+  th { color:var(--sub); font-weight:500; white-space:nowrap; }
+  .muted { color:var(--sub); font-size:12px; }
+ .next { margin:0 0 10px; padding:8px 10px; border-radius:8px; background:var(--bg); font-size:13px; }
+ .next.due { font-weight:600; color:var(--goodT); }
+  .pass { color:var(--goodT); font-weight:600; } .fail { color:var(--badT); font-weight:600; }
+  .shot img { width:100%; border-radius:8px; display:block; }
+  aside { display:flex; flex-direction:column; gap:16px; }
+  /* 그래프는 한 줄에 하나(옆 칸 340px에 두 개를 넣으면 글씨가 너무 작아진다) */
+  .charts { display:grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  .chartTitle { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .help { font-size: 13px; line-height: 1.65; } .help summary { cursor: pointer; font-size: 14px; }
+  .help h3 { font-size: 13px; margin: 14px 0 4px; } .help ul { padding-left: 18px; margin: 4px 0; }
+  .help dt { font-weight: 600; margin-top: 8px; } .help dd { margin: 2px 0 0; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  /* 휴대폰: 여백을 줄이고 카메라 화면을 크게, 버튼은 손가락 크기로 */
+  @media (max-width: 600px) {
+    main { padding: 12px; gap: 12px; }
+    .card { padding: 10px; }
+    .stage { max-height: 68vh; width: 100%; }
+    .hint { font-size: 14px; bottom: 12px; max-width: 92%; white-space: normal; text-align: center; }
+    .btn { padding: 12px 14px; font-size: 15px; flex: 1 1 auto; text-align: center; }
+    h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1 id="title">가이드 촬영</h1>
+    <p class="sub">화면 안내에 맞추면 자동으로 찍혀요. 사진은 이 기기 안에서만 처리돼요.</p>
+    <ol class="card muted" id="publicIntro" hidden style="margin:0 0 12px;padding:12px 12px 12px 30px;line-height:1.7">
+      <li>밝은 곳에서 휴대폰을 눈높이로 들고 <b>카메라 켜기</b>를 눌러요.</li>
+      <li>칩이 모두 초록색이 되면 자동으로 찍혀요. 표정에 힘을 빼고 1초만 멈춰 주세요.</li>
+      <li><b>3장</b>을 찍으면 1회 측정이에요. 다른 날 3번 재면 변화도 볼 수 있어요.</li>
+      <li>처음 한 번은 얼굴 인식 파일(약 14MB)을 받아요. 와이파이에서 열면 좋아요.</li>
+    </ol>
+    <p class="card muted" id="publicNote" hidden style="margin:0 0 12px;line-height:1.6">
+      <b style="color:var(--ink)">개발 중인 시제품이에요.</b> 같은 조건으로 얼굴 좌우 차이를 기록해 보는 실험용 화면이며, 의료기기가 아니고 질환을 판단하거나 치료하는 용도가 아니에요.
+      사진은 어디에도 전송하지 않고 이 기기 안에서만 처리해요. 측정 숫자만 이 브라우저에 저장되며, '기록 지우기'로 지울 수 있어요.
+      <br><a href="../legal/privacy.html">개인정보 처리방침</a> · <a href="../legal/terms.html">이용약관</a> · <a href="../legal/licenses.html">오픈소스 라이선스</a>
+    </p>
+    <div class="card">
+      <div class="stage" id="stage">
+        <video id="vid" playsinline muted hidden></video>
+        <canvas class="src" id="srcCanvas" hidden></canvas>
+        <canvas class="ov" id="ov" aria-hidden="true"></canvas>
+        <span class="tag" id="tag">거울 화면 · 저장은 남이 보는 모습</span>
+        <div class="hint" id="hint" role="status" aria-live="polite">카메라를 준비하고 있어요…</div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="coach" id="coach" aria-live="polite" role="status" hidden></p>
+      <div class="row">
+        <button class="btn pri" id="start">카메라 켜기</button>
+        <button class="btn" id="again" hidden>다시 찍기</button>
+        <button class="btn" id="setBase" hidden>이 사진을 기준으로 정하기</button>
+        <button class="btn" id="resetBase">기준 지우기</button>
+      </div>
+      <p class="muted" id="baseInfo"></p>
+    </div>
+  </section>
+  <aside>
+    <div class="card shot" id="shotCard" hidden>
+      <h2>방금 찍은 사진</h2>
+      <img id="shotImg" alt="방금 찍은 사진 (남이 보는 모습)">
+      <p class="muted">남이 보는 모습 · 사진 왼쪽이 본인 오른쪽이에요</p>
+      <table id="shotTbl"></table>
+      <div class="row"><a class="btn" id="dl" download>사진 저장 (이 기기)</a></div>
+    </div>
+    <div class="card" id="trendCard">
+      <h2>변화 기록 <span class="muted" id="sessInfo"></span></h2>
+      <div id="trend" class="muted">3장을 찍으면 1회 측정으로 저장해요. 첫 측정이 기준이 돼요.</div>
+      <div class="row"><button class="btn" id="remind">측정 알림을 캘린더에 넣기</button><button class="btn" id="shareBtn" hidden>기록 이미지 저장·공유</button></div>
+      <p class="muted" id="remindInfo" aria-live="polite">내일부터 같은 시각에 알려줘요. 알림은 휴대폰 캘린더가 보내요(앱 서버 없음).</p>
+    </div>
+    <div class="card" id="routineCard" hidden>
+      <h2>오늘의 관리 루틴 <span class="muted">초안 · 전문가 감수 전</span></h2>
+      <div id="routine"></div>
+    </div>
+    <div class="card" id="installCard" hidden>
+      <h2>홈 화면에 추가하면 앱처럼 열려요</h2>
+      <p class="muted" id="installText"></p>
+      <div class="row"><button class="btn pri" id="installBtn" hidden>홈 화면에 추가</button><button class="btn" id="installClose">닫기</button></div>
+    </div>
+    <details class="card help" id="helpCard">
+      <summary><b>이 숫자는 무엇인가요?</b> <span class="muted">측정 방법·항목·요령</span></summary>
+      <div id="help"></div>
+    </details>
+    <div class="card" id="logCard">
+      <h2><span id="logTitle">이번 시험 기록</span> <span class="muted" id="cnt"></span></h2>
+      <table id="sumTbl"></table>
+      <p class="muted" id="timeInfo"></p>
+      <div class="row"><button class="btn" id="csv">기록 CSV 복사</button><button class="btn" id="clear">기록 지우기</button></div>
+      <div class="row"><button class="btn" id="bkSave">기록 백업 파일 저장</button><button class="btn" id="bkLoad">백업 파일 불러오기</button>
+        <input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+      <p class="muted" id="bkInfo" aria-live="polite">기록은 이 기기에만 있어요. 휴대폰을 바꿀 때는 백업 파일로 옮겨 주세요(사진은 들어가지 않아요).</p>
+    </div>
+  </aside>
+</main>
+<script type="module">
+import { detect, detectVideo, loadFace, loadFaceVideo } from '../core/engine.js';
+import { TH, KEYS, shotFromLandmarks, measure, quality, summarize, frontalize, grade } from '../core/measure.js';
+import { check, readFrame, holder, lightOf, exprOf, exprDev } from '../core/guide.js';
+import { buildRoutine, ASK } from '../core/program.js';
+import { sessionMean, trend, SHOTS_PER_SESSION, baselineSessions, BASELINE_DAYS } from '../core/change.js';
+import { makeBackup, parseBackup, restoreBackup, BACKUP_KEYS } from '../core/backup.js';
+import { itemChart } from '../core/chart.js';
+import { reminderICS } from '../core/remind.js';
+import { helpHTML } from '../core/help.js';
+import { coach } from '../core/coach.js';
+import { gradeLabel } from '../core/display.js';
+import { memoryStore, demoSessions } from '../core/demo.js';
+import { nextMeasure } from '../core/schedule.js';
+import { shareSVG, SHARE_COLORS } from '../core/share.js';
+document.getElementById('help').innerHTML = helpHTML();
+
+// 1회 측정 = 가이드 촬영 3장 평균. 기록은 숫자만 이 기기에 저장한다.
+const SESS_KEY = 'symm.sessions';
+// 기기 현지 시각 'YYYY-MM-DD HH:MM' (toISOString은 UTC라 한국 시간과 날짜가 어긋난다)
+function localTime(d = new Date()) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+// 저장된 값 읽기: 깨졌거나 모양이 다르면 화면이 멈추지 않게 기본값을 쓴다(지우지는 않는다 — 백업으로 되살릴 수 있게)
+// 시연 모드(?demo=1): 예시 기록을 메모리에만 두고 기기 저장소는 건드리지 않는다 (core/demo.js)
+const DEMO = new URLSearchParams(location.search).get('demo') === '1';
+const store = DEMO ? memoryStore({ [SESS_KEY]: demoSessions() }) : localStorage;
+if (DEMO) document.body.insertAdjacentHTML('afterbegin', '<div id="demoBar" style="background:#f5c451;color:#3d2a00;text-align:center;padding:6px 10px;font-size:13px;font-weight:600">시연 모드 — 화면 예시용 기록이에요(실제 측정 아님, 저장되지 않음)</div>');
+function loadJSON(key, fallback, valid = () => true) {
+  try { const v = JSON.parse(store.getItem(key)); return v != null && valid(v) ? v : fallback; }
+  catch { console.warn('저장 값을 읽지 못함:', key); return fallback; }
+}
+const isSession = s => s && typeof s.date === 'string' && s.values && KEYS.every(k => Number.isFinite(s.values[k]));
+let sessions = loadJSON(SESS_KEY, [], Array.isArray).filter(isSession), shots = [];
+function addShot(values) {
+  shots.push(values);
+  if (shots.length < SHOTS_PER_SESSION) return renderTrend();
+  sessions.push({ date: localTime().slice(0, 10), n: shots.length, values: sessionMean(shots) });
+  store.setItem(SESS_KEY, JSON.stringify(sessions)); shots = []; renderTrend(); showInstall();
+}
+
+// 홈 화면에 추가 안내 (첫 측정을 마친 뒤, 이미 앱으로 열었거나 닫았으면 안 보임)
+// 안드로이드 크롬: 설치 버튼(브라우저가 허락할 때만). 아이폰 사파리: 공유 메뉴 안내. 그 밖: 브라우저 메뉴 안내.
+const INSTALL_KEY = 'symm.installClosed';
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstall(); });
+function showInstall() {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone || store.getItem(INSTALL_KEY) || !sessions.length) { $('installCard').hidden = true; return; }
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('installBtn').hidden = !installEvt;
+  $('installText').textContent = installEvt ? '설치 없이 아이콘만 생겨요. 인터넷이 없어도 열려요.'
+    : ios ? '사파리 아래쪽 공유 버튼(네모에 위 화살표)을 누르고 "홈 화면에 추가"를 고르세요.'
+    : '브라우저 메뉴(⋮)에서 "홈 화면에 추가" 또는 "앱 설치"를 고르세요.';
+  $('installCard').hidden = false;
+}
+function renderTrend() {
+  $('shareBtn').hidden = !sessions.length;
+  $('sessInfo').textContent = `측정 ${sessions.length}회 · 이번 측정 ${shots.length}/${SHOTS_PER_SESSION}장`;
+  const t = trend(sessions), days = baselineSessions(sessions).length;
+  const nm = nextMeasure(sessions), nextHTML = nm ? `<p class="next${nm.due ? ' due' : ''}">${esc(nm.text)}</p>` : '';
+  const daysNote = days < BASELINE_DAYS ? `<p class="muted">다른 날 측정 ${days}/${BASELINE_DAYS}일 — 눈썹·입꼬리·입 기울기는 날마다 조금씩 달라서, 서로 다른 ${BASELINE_DAYS}일을 모은 뒤 변화를 판단해요. 이 기간에는 루틴을 아직 시작하지 않아요.</p>` : '';
+  if (!t) {
+    // 첫 측정만 있을 때: 3장 평균 결과를 바로 보여준다(비교는 다음 측정부터)
+    const first = sessions[0];
+    $('trend').innerHTML = first
+      ? nextHTML + `<p>첫 측정 결과 (${esc(first.date)} · ${first.n}장 평균) — 이 값이 기준이 돼요.</p><table><tr><th>항목</th><th>평균</th><th>더 높은/치우친 쪽</th><th>정도</th></tr>`
+        + KEYS.map(k => { const v = first.values[k], { word: w, color: c } = gradeLabel(k, Math.abs(v));
+          return `<tr><td>${TH[k].n}</td><td>${fmt(Math.abs(v), 1)}${TH[k].u}</td><td>${Math.abs(v) < 0.05 ? '-' : v > 0 ? '본인 왼쪽' : '본인 오른쪽'}</td><td style="color:${c};font-weight:600">${w}</td></tr>`; }).join('')
+        + `</table><p class="muted">정도는 앱 기준이에요(의료적 판단 아님). 다음 측정부터 기준과 비교해 변화를 보여줘요.</p>` + daysNote
+      : '3장을 찍으면 1회 측정으로 저장해요. 첫 측정이 기준이 돼요.' + daysNote;
+    return;
+  }
+  const color = { none: 'var(--sub)', pending: 'var(--warnT)', confirmed: 'var(--goodT)', recording: 'var(--sub)' };
+  $('trend').innerHTML = nextHTML + `<table><tr><th>항목</th><th>기준</th><th>지금</th><th></th></tr>`
+    + t.map(r => `<tr><td>${esc(r.name)}</td><td>${r.before.toFixed(1)}</td><td>${r.after.toFixed(1)}${esc(r.unit)}</td><td style="text-align:left;color:${color[r.status]};font-size:12px">${esc(r.word)}</td></tr>`).join('')
+    + `</table><p class="muted">기준: ${esc(sessions[0].date)} · 측정 오차보다 큰 변화만 변화로 봐요</p>` + daysNote
+    + `<div class="charts">` + t.map(r => `<div><div class="chartTitle">${esc(r.name)} <span class="muted">(${esc(r.unit)})</span></div>`
+      + itemChart({ name: r.name, unit: r.unit, points: sessions.map(s => ({ date: s.date, v: Math.abs(s.values[r.key]) })), band: r.status === 'recording' ? null : r.mdc }) + `</div>`).join('')
+    + `</div><p class="muted">회색 띠 = 측정 오차 범위. 띠 안의 움직임은 변화로 보지 않아요. 띠가 없는 항목은 다른 날 측정을 모으는 중이에요.</p>`;
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ASK_KEY = 'symm.ask';
+let answers = loadJSON(ASK_KEY, {}, v => typeof v === 'object' && !Array.isArray(v)), lastM = null;
+// 공개 시제품(빌드 스크립트가 <html data-public="1">로 표시): 안내문을 보이고, 감수 전 루틴은 숨긴다
+const PUBLIC = document.documentElement.dataset.public === '1';
+const SEEN_KEY = 'symm.seenIntro';
+const APP_NAME = '이브나'; // 앱 이름 확정 2026-12-13 (사장님 결정, 영문 Evena)
+if (PUBLIC) {
+  // 일반 사용자 화면: 안내·사용법을 보이고, 시험용 집계·CSV는 숨긴다 (기록 지우기는 남김 — 안내문 약속)
+  // 사용법은 카메라를 한 번 켠 뒤로는 숨긴다(휴대폰에서 카메라 버튼이 화면 아래로 밀리지 않게). 안내문은 항상 보인다.
+  document.getElementById('publicNote').hidden = false;
+  document.getElementById('publicIntro').hidden = !!store.getItem(SEEN_KEY);
+  for (const id of ['sumTbl', 'timeInfo', 'csv']) document.getElementById(id).hidden = true;
+  document.getElementById('logTitle').textContent = '내 기록';
+  document.title = APP_NAME; document.getElementById('title').innerHTML = APP_NAME + ' <small class="muted" style="font-size:14px;font-weight:500">얼굴 균형 기록</small>';
+  // 오프라인·빠른 재방문 (공개판에만 있는 ../sw.js — 개발 화면은 캐시 혼동을 막으려고 쓰지 않는다)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+}
+function renderRoutine(m) {
+  if (PUBLIC) return;
+  lastM = m;
+  const r = buildRoutine(m, answers);
+  $('routine').innerHTML =
+    `<div style="font-size:13px;margin-bottom:8px">${ASK.map(a => `<label style="display:flex;gap:6px;margin:4px 0"><input type="checkbox" data-ask="${a.id}" ${answers[a.id] ? 'checked' : ''}>${esc(a.text)}</label>`).join('')}</div>`
+    + `<p class="muted">약 ${Math.round(r.totalSec / 60)}분 · ${esc(r.measureTips[0])}</p>`
+    + r.exercises.map(e => `<div style="margin:10px 0"><b>${esc(e.title)}</b> <span class="muted">${esc(e.reason)}</span><ol style="margin:4px 0 0;padding-left:18px;font-size:13px">${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>`).join('')
+    + `<h2 style="margin-top:14px">기록만 하는 항목</h2><ul style="padding-left:18px;font-size:13px;margin:0">${r.records.map(x => `<li>${esc(x.name)} — ${esc(x.note)}</li>`).join('')}</ul>`
+    + `<h2 style="margin-top:14px">습관 점검</h2><ul style="padding-left:18px;font-size:13px;margin:0">${r.habits.map(h => `<li>${esc(h.text)}</li>`).join('')}</ul>`
+    + r.notes.map(n => `<p class="muted">${esc(n)}</p>`).join('');
+  $('routineCard').hidden = false;
+  for (const el of $('routine').querySelectorAll('[data-ask]')) el.onchange = () => {
+    answers[el.dataset.ask] = el.checked; store.setItem(ASK_KEY, JSON.stringify(answers)); renderRoutine(lastM);
+  };
+}
+
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const BASE_KEY = 'symm.guide.base', LOG_KEY = 'symm.guide.log';
+const BURST = 8; // 촬영 1장 = 연속 8프레임 측정 평균 (G3 3차 뒤 추가)
+let base = loadJSON(BASE_KEY, null, v => typeof v === 'object' && !Array.isArray(v));
+let log = loadJSON(LOG_KEY, [], Array.isArray).filter(x => x && x.v && Array.isArray(x.issues)); // 값만 저장 (사진 없음)
+let src = null, W = 0, H = 0, running = false, t0 = 0, hold = holder(), lastFrame = null, lastShot = null;
+const small = document.createElement('canvas'), sctx = small.getContext('2d', { willReadFrequently: true });
+const ov = $('ov'), octx = ov.getContext('2d');
+const NAMES = { face:'거리', center:'위치', yaw:'정면', roll:'기울기', pitch:'높이', size:'크기', mouth:'입', expr:'표정', light:'밝기', lightSide:'고른 빛' };
+
+const fmt = (x, d = 2) => Number.isFinite(x) ? x.toFixed(d) : '–';
+const signed = m => (m.side === 'L' ? 1 : -1) * m.v;
+function showBase() { $('baseInfo').textContent = base ? `기준 촬영 있음 (${base.date}). 다음 촬영은 그때와 같은 높이·거리로 맞춰요.` : '기준 촬영이 없어요. 첫 사진을 찍은 뒤 기준으로 정해 주세요.'; }
+
+async function useCamera() {
+  const v = $('vid');
+  if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('insecure'), { name: 'InsecureContext' });
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+  v.srcObject = stream; await v.play(); v.hidden = false;
+  W = v.videoWidth; H = v.videoHeight; src = v;
+}
+
+// 시험용: ?src=사진주소 (&mirror=1 이면 거울 저장 사진을 원본 방향으로 되돌림)
+async function useImage(url, mirrored) {
+  const img = new Image(); img.src = url; await img.decode();
+  const c = $('srcCanvas'), s = Math.min(1, 1280 / Math.max(img.width, img.height));
+  W = c.width = Math.round(img.width * s); H = c.height = Math.round(img.height * s);
+  const x = c.getContext('2d'); if (mirrored) { x.translate(W, 0); x.scale(-1, 1); } x.drawImage(img, 0, 0, W, H);
+  c.hidden = false; src = c;
+}
+
+async function start() {
+  $('start').disabled = true; $('hint').textContent = '인식 엔진을 준비하고 있어요…';
+  try {
+    if (q.get('src')) await useImage(q.get('src'), q.get('mirror') === '1'); else await useCamera();
+  } catch (e) {
+    $('hint').textContent = e.name === 'NotAllowedError' ? '카메라 권한을 허용해 주세요'
+      : e.name === 'InsecureContext' ? 'https:// 로 시작하는 주소로 열어 주세요'
+      : e.name === 'NotFoundError' ? '카메라를 찾지 못했어요' : '카메라를 켤 수 없어요';
+    $('start').disabled = false; console.error(e); return;
+  }
+  // 얼굴 인식 파일: 처음 한 번 약 14MB를 받는다(공개판은 그다음부터 기기에 저장된 파일 사용). 실패는 카메라 문제와 따로 알린다.
+  const slow = setTimeout(() => { $('hint').textContent = '얼굴 인식 파일을 받고 있어요. 처음 한 번만 10~30초 걸려요'; }, 2500);
+  try { await Promise.all([loadFaceVideo(), loadFace()]); }
+  catch (e) { clearTimeout(slow); $('hint').textContent = '얼굴 인식 파일을 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'; $('start').disabled = false; console.error(e); return; }
+  clearTimeout(slow);
+  $('start').hidden = true;
+  small.width = 320; small.height = Math.round(320 * H / W);
+  ov.width = ov.clientWidth * devicePixelRatio; ov.height = ov.clientHeight * devicePixelRatio;
+  begin();
+}
+
+let tally = coach();
+// 찍힌 순간 알림: 진동(안드로이드) + 짧은 소리 — 전면 카메라로 화면 글씨를 보기 어려울 때를 위해
+let actx = null;
+function cue(good = true) {
+  try { navigator.vibrate?.(good ? 60 : [40, 60, 40]); } catch {}
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.frequency.value = good ? 880 : 330; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.2);
+  } catch {}
+}
+function begin() { running = true; hold = holder(); tally = coach(); $('coach').hidden = true; t0 = performance.now(); $('again').hidden = true; $('setBase').hidden = true; requestAnimationFrame(loop); }
+
+let lastTs = 0;
+async function loop() {
+  if (!running) return;
+  const ts = Math.max(lastTs + 1, performance.now()); lastTs = ts;
+  const r = await detectVideo(src, ts);
+  sctx.drawImage(src, 0, 0, small.width, small.height);
+  let res = null;
+  if (r) {
+    const f = readFrame(r.face, r.pose, W, H, lightOf(sctx, r.face, small.width, small.height), r.shapes);
+    res = check(f, base); lastFrame = f;
+    const h = hold(res.ok, ts);
+    draw(r.face, res, h.progress);
+    if (h.fire) { running = false; return capture(ts); }
+  } else { hold(false, ts); draw(null, null, 0); }
+  $('hint').textContent = res ? res.hint : '얼굴이 화면 안에 들어오게 해 주세요';
+  $('hint').className = 'hint' + (res?.ok ? ' ok' : '');
+  $('chips').innerHTML = (res?.checks || []).map(c => `<span class="chip ${c.ok ? 'ok' : 'no'}" aria-label="${NAMES[c.key]} ${c.ok ? '맞음' : '맞추는 중'}">${c.ok ? '✓ ' : ''}${NAMES[c.key]}</span>`).join('');
+  tally.add(res ? res.checks : [{ key: 'face', ok: false }]);
+  const tip = tally.tip(ts - t0);
+  if (tip && $('coach').textContent !== '요령: ' + tip) { $('coach').textContent = '요령: ' + tip; $('coach').hidden = false; }
+  requestAnimationFrame(loop);
+}
+
+// 화면 좌표: object-fit: cover + 좌우 반전 미리보기에 맞춘다
+function mapper() {
+  const cw = ov.width, ch = ov.height, s = Math.max(cw / W, ch / H), ox = (cw - W * s) / 2, oy = (ch - H * s) / 2;
+  return p => [cw - (ox + p.x * W * s), oy + p.y * H * s];
+}
+function draw(face, res, prog) {
+  const cw = ov.width, ch = ov.height; octx.clearRect(0, 0, cw, ch);
+  const cx = cw / 2, cy = ch * 0.46, rx = cw * 0.3, ry = ch * 0.3;
+  octx.lineWidth = 3 * devicePixelRatio; octx.setLineDash([10, 8]);
+  octx.strokeStyle = res?.ok ? '#12b76a' : 'rgba(255,255,255,.8)';
+  octx.beginPath(); octx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); octx.stroke(); octx.setLineDash([]);
+  if (prog > 0) { octx.strokeStyle = '#12b76a'; octx.lineWidth = 6 * devicePixelRatio; octx.beginPath(); octx.ellipse(cx, cy, rx + 8, ry + 8, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); octx.stroke(); }
+  if (face) {
+    const m = mapper(); octx.fillStyle = 'rgba(255,255,255,.9)';
+    for (const i of [468, 473, 1, 152, 61, 291, 105, 334]) { const [x, y] = m(face[i]); octx.beginPath(); octx.arc(x, y, 2.5 * devicePixelRatio, 0, 7); octx.fill(); }
+  }
+}
+
+async function capture(ts) {
+  const secs = (ts - t0) / 1000;
+  // 연속 BURST 프레임을 각각 측정해 평균한다 (한 프레임의 인식 잡음을 줄임 — docs/decisions.md 「G3 3차」)
+  $('hint').textContent = '그대로 멈춰 주세요… 측정하고 있어요';
+  const burst = [];
+  let c = null;
+  for (let i = 0; i < BURST; i++) {
+    const ci = document.createElement('canvas'); ci.width = W; ci.height = H;
+    ci.getContext('2d').drawImage(src, 0, 0, W, H); // 원본 프레임 = 남이 보는 모습
+    const ri = await detect(ci);
+    if (ri) {
+      // 판정용 = 고개 각도 보정 값(frontalize), 비교용 = 기존 값(raw) — decisions 「G3 4차」 5차 계획
+      const sh = shotFromLandmarks(frontalize(ri.face, W, H, ri.matrix), W, H), mi = measure(sh);
+      const mr = measure(shotFromLandmarks(ri.face, W, H));
+      if (!quality(sh, mi).length) burst.push({ r: ri, shot: sh, m: mi, raw: mr });
+      if (i === Math.floor(BURST / 2) || !c) c = ci;
+    }
+    await new Promise(res => requestAnimationFrame(res));
+  }
+  if (burst.length < Math.ceil(BURST / 2)) { $('hint').textContent = '움직임이 있었어요. 다시 찍을게요'; return begin(); }
+  const avg = k => burst.reduce((s, b) => s + signed(b.m[k]), 0) / burst.length;
+  const spread = k => { const u = avg(k); return Math.sqrt(burst.reduce((s, b) => s + (signed(b.m[k]) - u) ** 2, 0) / Math.max(1, burst.length - 1)); };
+  const mid = burst[Math.floor(burst.length / 2)];
+  const m = { ...mid.m, ...Object.fromEntries(KEYS.map(k => { const a = avg(k); return [k, { v: Math.abs(a), side: a >= 0 ? 'L' : 'R' }]; })) };
+  const shot = { ...mid.shot, mm: burst.reduce((s, b) => s + b.shot.mm, 0) / burst.length }, issues = quality(mid.shot, mid.m);
+  const poseAvg = k => burst.reduce((s, b) => s + (b.r.pose?.[k] ?? NaN), 0) / burst.length;
+  const r = { pose: { pitch: poseAvg('pitch'), yaw: poseAvg('yaw'), roll: poseAvg('roll') } };
+  const jitter = Object.fromEntries(KEYS.map(k => [k, spread(k)]));
+  lastShot = { frame: lastFrame, date: localTime() };
+  const url = c.toDataURL('image/jpeg', 0.92);
+  $('shotImg').src = url; $('dl').href = url; $('dl').download = `guide-${Date.now()}.jpg`;
+  // 정도 표시(앱 기준, 논문의 "눈에 띄는 차이" 값 바탕 — 50% 경계는 앱 설계값): 승인 대기 문구 → docs/launch-plan.md
+  $('shotTbl').innerHTML = `<tr><th>항목</th><th>값</th><th>더 높은/치우친 쪽</th><th>정도</th></tr>` + KEYS.map(k => { const { word: w, color: c } = gradeLabel(k, m[k].v);
+    return `<tr><td>${TH[k].n}</td><td>${fmt(m[k].v, 1)}${TH[k].u}</td><td>${m[k].side === 'L' ? '본인 왼쪽' : '본인 오른쪽'}</td><td style="color:${c};font-weight:600">${w}</td></tr>`; }).join('')
+    + `<tr><td colspan="4" class="muted" style="text-align:left">정도는 앱 기준이에요(미용 연구의 '눈에 띄는 차이' 값을 바탕으로 정함). 의료적 판단이 아니에요.</td></tr>`
+    + `<tr><td>걸린 시간</td><td colspan="3">${fmt(secs, 1)}초</td></tr>` + (issues.length ? `<tr><td colspan="4" class="fail">${issues.join(', ')}</td></tr>` : '');
+  $('shotCard').hidden = false;
+  if (!issues.length) {
+    renderRoutine(m);
+    if (!base) { base = { ...lastFrame, date: lastShot.date }; store.setItem(BASE_KEY, JSON.stringify(base)); showBase(); } // 첫 촬영 조건을 기준으로
+    addShot(Object.fromEntries(KEYS.map(k => [k, signed(m[k])])));
+  }
+  log.push({ at: lastShot.date, secs, base: !!base, issues, pose: r.pose, mmPerPx: shot.mm, expr: exprOf(lastFrame?.expr), exprDev: exprDev(lastFrame, base), res: `${W}x${H}`, n: burst.length, jitter, raw: Object.fromEntries(KEYS.map(k => [k, burst.reduce((s, b) => s + signed(b.raw[k]), 0) / burst.length])), v: Object.fromEntries(KEYS.map(k => [k, signed(m[k])])) });
+  store.setItem(LOG_KEY, JSON.stringify(log));
+  renderLog();
+  cue(!issues.length);
+  // 3장째면 1회 측정 완료(addShot이 shots를 비운다), 아니면 몇 장째인지
+  $('hint').textContent = issues.length ? '품질 경고가 있어요. 다시 찍어 주세요'
+    : shots.length === 0 ? `1회 측정 완료! ${SHOTS_PER_SESSION}장 평균을 저장했어요` : `찍었어요 (${shots.length}/${SHOTS_PER_SESSION}장) — '다시 찍기'로 다음 장`;
+  $('hint').className = 'hint' + (issues.length ? '' : ' ok');
+  $('again').hidden = false; $('again').textContent = shots.length ? `다음 장 찍기 (${shots.length + 1}/${SHOTS_PER_SESSION})` : '다시 찍기';
+  $('setBase').hidden = !!base;
+  window.__lastCapture = { secs, m, issues, pose: r.pose, frame: lastFrame, n: burst.length, jitter };
+}
+
+function renderLog() {
+  const good = log.filter(x => !x.issues.length);
+  $('cnt').textContent = `${log.length}장 (품질 통과 ${good.length})`;
+  if (good.length < 2) { $('sumTbl').innerHTML = '<tr><td class="muted">2장 이상 찍으면 흔들림을 보여줘요</td></tr>'; }
+  else {
+    const s = summarize(good.map(x => Object.fromEntries(KEYS.map(k => [k, { v: Math.abs(x.v[k]), side: x.v[k] >= 0 ? 'L' : 'R' }]))));
+    $('sumTbl').innerHTML = `<tr><th>항목</th><th>평균</th><th>흔들림</th><th>기준</th></tr>` + KEYS.map(k => `<tr><td>${TH[k].n}</td><td>${fmt(s[k].mean)}</td><td class="${s[k].pass ? 'pass' : 'fail'}">${fmt(s[k].sd)}</td><td>${fmt(s[k].gate)}</td></tr>`).join('');
+  }
+  const t = log.map(x => x.secs).sort((a, b) => a - b), med = t.length ? (t.length % 2 ? t[(t.length - 1) / 2] : (t[t.length / 2 - 1] + t[t.length / 2]) / 2) : NaN;
+  $('timeInfo').textContent = t.length ? `촬영까지 걸린 시간 중앙값 ${fmt(med, 1)}초 (G3 기준 30초 이하) · 흔들림 기준 = 항목 기준의 1/4` : '';
+  window.__guideLog = { log, median: med };
+}
+
+$('start').onclick = () => {
+  store.setItem(SEEN_KEY, '1');
+  // 아이폰은 사용자가 누른 순간에만 소리를 켤 수 있어, 촬영 알림음 장치를 여기서 미리 연다
+  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.(); } catch {}
+  start();
+};
+$('again').onclick = () => { $('shotCard').hidden = true; $('routineCard').hidden = true; begin(); };
+$('setBase').onclick = () => {
+  if (!lastShot) return;
+  base = { ...lastShot.frame, date: lastShot.date }; store.setItem(BASE_KEY, JSON.stringify(base));
+  $('setBase').hidden = true; showBase();
+};
+$('resetBase').onclick = () => {
+  if (base && !confirm('촬영 기준(높이·거리)을 지울까요? 다음 첫 사진이 새 기준이 돼요. 측정 기록은 그대로예요.')) return;
+  base = null; store.removeItem(BASE_KEY); showBase();
+};
+// 기록 공유 이미지 (core/share.js): 최근 측정의 숫자만, 사진 없음. 휴대폰 공유 창 → 안 되면 파일 저장.
+$('shareBtn').onclick = async () => {
+  const s = sessions[sessions.length - 1]; if (!s) return;
+  const rows = KEYS.map(k => { const v = Math.abs(s.values[k]), g = gradeLabel(k, v);
+    return { name: TH[k].n, value: v, unit: TH[k].u, word: g.word, color: SHARE_COLORS[g.color] || '#667085' }; });
+  const svg = shareSVG({ appName: DEMO ? APP_NAME + ' (예시)' : APP_NAME, date: s.date, count: sessions.length, rows });
+  try {
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 1080; c.getContext('2d').drawImage(img, 0, 0);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const file = new File([blob], `이브나-기록-${s.date}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('remindInfo').textContent = '기록 이미지를 저장했어요(사진 없이 숫자만).';
+  } catch (e) { console.error(e); $('remindInfo').textContent = '이미지를 만들지 못했어요. 다시 눌러 주세요.'; }
+};
+// 측정 알림 (.ics → 휴대폰 캘린더). 기준 기간에 남은 날수만큼 매일, 그 뒤 매주.
+$('remind').onclick = () => {
+  const daysLeft = Math.max(0, BASELINE_DAYS - baselineSessions(sessions).length);
+  const url = location.protocol.startsWith('http') ? location.origin + location.pathname : '';
+  const blob = new Blob([reminderICS({ daysLeft, url })], { type: 'text/calendar' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '이브나-측정-알림.ics';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('remindInfo').textContent = daysLeft ? `내려받은 파일을 열어 캘린더에 추가해 주세요. 내일부터 ${daysLeft}일은 매일, 그다음부터 매주 알려줘요.` : '내려받은 파일을 열어 캘린더에 추가해 주세요. 내일부터 매주 같은 시각에 알려줘요.';
+};
+// 기록 백업·복원 (core/backup.js). 복원은 지금 기록을 바꾸므로 확인을 받는다.
+$('bkSave').onclick = () => {
+  const blob = new Blob([JSON.stringify(makeBackup(store), null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `이브나-기록-백업-${localTime().slice(0, 10)}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('bkInfo').textContent = '백업 파일을 저장했어요. 새 기기에서 "백업 파일 불러오기"로 열면 돼요.';
+};
+$('bkLoad').onclick = () => { if (DEMO) { $('bkInfo').textContent = '시연 모드에서는 불러오지 않아요(예시 기록은 저장되지 않아요).'; return; } $('bkFile').click(); };
+$('bkFile').onchange = async () => {
+  const f = $('bkFile').files[0]; $('bkFile').value = ''; if (!f) return;
+  const r = parseBackup(await f.text());
+  if (!r.ok) { $('bkInfo').textContent = r.error; return; }
+  if (!confirm(`백업의 측정 ${r.sessions}회 · 사진 기록 ${r.shots}장으로 지금 기록을 바꿀까요? 지금 기록은 사라져요.`)) return;
+  restoreBackup(store, r.backup); location.reload();
+};
+// 기록 지우기: 되돌릴 수 없으므로 확인. 처리방침 약속대로 이 기기에 저장한 값(측정·촬영 조건·답변)을 모두 지운다.
+$('clear').onclick = () => {
+  if (!confirm('이 기기에 저장된 측정 기록·촬영 기준·답변을 모두 지울까요? 되돌릴 수 없어요. (필요하면 먼저 백업 파일을 저장하세요)')) return;
+  for (const k of [...BACKUP_KEYS, SEEN_KEY]) store.removeItem(k);
+  log = []; sessions = []; shots = []; base = null; answers = {};
+  renderLog(); renderTrend(); showBase();
+};
+$('csv').onclick = () => {
+  const head = ['at', 'secs', 'base', 'issues', 'pitch', 'yaw', 'roll', 'mmPerPx', 'res', 'n', 'exprMax', 'exprName', 'exprDev', 'exprDevName', ...KEYS, ...KEYS.map(k => 'j_' + k), ...KEYS.map(k => 'raw_' + k)];
+  const rows = log.map(x => [x.at, fmt(x.secs, 1), x.base, x.issues.join('/'), fmt(x.pose?.pitch, 1), fmt(x.pose?.yaw, 1), fmt(x.pose?.roll, 1), fmt(x.mmPerPx, 4), x.res ?? '', x.n ?? '',
+    fmt(x.expr?.max, 3), x.expr?.name ?? '', fmt(x.exprDev?.max, 3), x.exprDev?.name ?? '', ...KEYS.map(k => fmt(x.v[k])), ...KEYS.map(k => fmt(x.jitter?.[k])), ...KEYS.map(k => fmt(x.raw?.[k]))]);
+  navigator.clipboard.writeText([head, ...rows].map(r => r.join(',')).join('\n'));
+};
+$('installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; store.setItem(INSTALL_KEY, '1'); showInstall(); };
+$('installClose').onclick = () => { store.setItem(INSTALL_KEY, '1'); showInstall(); };
+showBase(); renderLog(); renderTrend(); showInstall();
+if (q.get('auto') === '1') start(); else $('hint').textContent = '카메라 켜기를 눌러 주세요';
+</script>
+</body>
+</html>
