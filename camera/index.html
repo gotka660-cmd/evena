@@ -1,0 +1,1491 @@
+<!doctype html>
+<html lang="ko" data-public="1">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFBF7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="이브나">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>이브나</title>
+<meta name="description" content="사진 3장으로 얼굴 균형 6가지를 알려줘요. 사진은 기기 밖으로 나가지 않아요.">
+<meta property="og:title" content="이브나 · 내 얼굴, 어느 쪽이 다를까?">
+<meta property="og:description" content="사진 3장으로 얼굴 균형 6가지를 알려줘요.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* Evena design tokens — 2026-12-15 */
+:root {
+  /* color */
+  --evena-bg: #FFFBF7;
+  --evena-surface: #FFFFFF;
+  --evena-primary: #5B4BC4;
+  --evena-primary-pressed: #4A3DA6;
+  --evena-accent: #B5446E;
+  --evena-measure: #C99A2C;
+  --evena-text: #211D2E;
+  --evena-text-sub: #6D6780;
+  --evena-border: #E9E2F2;
+  --evena-success: #2E7D5B;
+  --evena-danger: #C0392B;
+
+  /* typography */
+  --evena-font: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+  --evena-text-display: 32px;
+  --evena-text-title: 24px;
+  --evena-text-heading: 20px;
+  --evena-text-body: 17px;
+  --evena-text-body-sm: 15px;
+  --evena-text-caption: 13px;
+
+  /* spacing (4/8pt) */
+  --evena-space-1: 4px;
+  --evena-space-2: 8px;
+  --evena-space-3: 12px;
+  --evena-space-4: 16px;
+  --evena-space-5: 20px;
+  --evena-space-6: 24px;
+  --evena-space-8: 32px;
+  --evena-screen-padding: 20px;
+
+  /* radius */
+  --evena-radius-card: 20px;
+  --evena-radius-button: 16px;
+  --evena-radius-chip: 999px;
+
+  /* touch + layout */
+  --evena-touch-min: 44px;
+  --evena-button-height: 56px;
+  --evena-content-max: 430px;
+}
+  /* 앱 안 이름 → 디자인 토큰 (docs/design/tokens.css). 밝은 화면 하나만 쓴다 */
+  :root { --bg:var(--evena-bg); --card:var(--evena-surface); --line:var(--evena-border); --ink:var(--evena-text); --sub:var(--evena-text-sub); --ok:var(--evena-success); --warn:var(--evena-accent); --bad:var(--evena-danger); --pri:var(--evena-primary);
+    --goodT:var(--evena-success); --warnT:var(--evena-accent); --badT:var(--evena-danger); --okBg:var(--evena-bg); --okLine:var(--evena-border); --noBg:var(--evena-bg); --noLine:var(--evena-border);
+    --btn:var(--evena-surface); --series:var(--evena-primary); --grid:var(--evena-border); --band:var(--evena-text-sub); color-scheme:light; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px; display:grid; grid-template-columns: minmax(0,1fr) 340px; gap: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } .sub { color:var(--sub); font-size: 13px; margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .stage { position:relative; aspect-ratio: 3/4; max-height: 72vh; margin: 0 auto; background:#111; border-radius:12px; overflow:hidden; }
+  .stage video, .stage canvas.src { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  .stage canvas.ov { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .hint { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); background:rgba(16,24,40,.78); color:#fff; padding:10px 16px; border-radius:999px; font-size:15px; font-weight:600; white-space:nowrap; }
+  .hint.ok { background: rgba(18,183,106,.92); }
+  .tag { position:absolute; top:12px; left:12px; background:rgba(255,255,255,.9); font-size:12px; padding:4px 8px; border-radius:6px; color:var(--evena-text-sub); } /* 카메라 위 흰 바탕 고정이라 글자색도 고정 */
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .chip { font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--sub); background:var(--btn); }
+  .coach { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--noBg); border: 1px solid var(--noLine); color: var(--ink); font-size: 13px; line-height: 1.5; }
+  .coach[hidden] { display: none; }
+  .chip.ok { border-color:var(--okLine); background:var(--okBg); color:var(--goodT); }
+  .chip.no { border-color:var(--noLine); background:var(--noBg); color:var(--badT); }
+  .btn { border:1px solid var(--line); background:var(--btn); border-radius:8px; padding:8px 12px; font-size:13px; cursor:pointer; color:var(--ink); }
+  .btn.pri { background:var(--pri); border-color:var(--pri); color:#fff; }
+  .btn[hidden] { display:none; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { padding:6px 4px; border-bottom:1px solid var(--line); text-align:right; } td:first-child, th:first-child { text-align:left; }
+  th { color:var(--sub); font-weight:500; white-space:nowrap; }
+  .muted { color:var(--sub); font-size:12px; }
+  /* 처음 쓰는 사람용 간단 안내(공개판) */
+  .steps { list-style:none; counter-reset:s; display:flex; gap:6px; margin:0 0 10px; padding:0; }
+  .steps li { counter-increment:s; flex:1; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 6px; font-size:13px; text-align:center; line-height:1.35; }
+  .steps li::before { content:counter(s); display:block; margin:0 auto 3px; width:20px; height:20px; line-height:20px; border-radius:50%; background:var(--pri); color:#fff; font-size:12px; font-weight:700; }
+  .note { margin:0 0 10px; font-size:12px; color:var(--sub); } .note summary { cursor:pointer; list-style:none; } .note summary::-webkit-details-marker { display:none; }
+  .note .more { text-decoration:underline; margin-left:4px; } .note[open] .more { display:none; } .note p { margin:6px 0 0; line-height:1.6; }
+  .note[hidden], .steps[hidden] { display:none; }
+  .dday { display:flex; align-items:baseline; gap:8px; margin:0 0 8px; } .dday b { background:var(--pri); color:#fff; border-radius:8px; padding:2px 10px; font-size:18px; } .dday span { color:var(--sub); font-size:13px; }
+  .barTitle { margin:12px 0 2px; font-size:14px; font-weight:600; } .vsSum { margin:0 0 4px; font-size:13px; }
+  .barLegend { font-size:11px; margin-bottom:2px; } .barLegend .lg { display:grid; grid-template-columns:1fr auto 1fr; } .barLegend .lg span:last-child { text-align:right; }
+  .barKey { margin:10px 0 4px; padding-left:18px; } .barKey li { margin:2px 0; } .bal b.na { color:var(--sub); font-weight:600; }
+  .browOk { display:flex; align-items:center; gap:8px; min-height:44px; margin:8px 0 0; font-size:15px; font-weight:600; } .browOk input { width:22px; height:22px; } .browOk.ask { color:var(--warnT); } #shootView.live #browBox { display:none; }
+  .segNote { margin:6px 0 0; font-size:13px; color:inherit; opacity:.88; } /* 어두운 머리 칸 위: 대비 확보 */ .exName small.exWhy { display:block; margin-top:2px; color:var(--sub); } .exName small.exWhy.on { color:var(--ink); font-weight:600; }
+  #player:not(.over) #plOver { display:none; } .plOver { margin:10px 0 0; padding-left:20px; font-size:15px; line-height:1.5; } .plOver li { margin:3px 0; } #mvPanel summary { cursor:pointer; min-height:44px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .barRow { display:grid; grid-template-columns: 7.8em 1fr 6.6em; align-items:center; gap:6px; margin:2px 0; font-size:13px; } .barRow svg { display:block; } .barRow b { font-size:12px; text-align:right; }
+  .fRow { border-bottom:1px solid var(--grid); padding:8px 0; } .fRow .fFound { font-size:13px; font-weight:500; margin:4px 0 0; }
+  .exWhen { margin:0 0 var(--evena-space-2); font-size:var(--evena-text-body-sm); line-height:1.5; } .exWhen b { color:var(--evena-primary); margin-right:var(--evena-space-1); } .libH { margin:var(--evena-space-5) 0 var(--evena-space-1); font-size:15px; } .libRow { display:flex; align-items:center; gap:var(--evena-space-3); padding:var(--evena-space-3) 0; border-top:1px solid var(--line); } .libRow .exName { flex:1; min-width:0; } .libRow .exName small { display:block; line-height:1.45; margin-top:2px; color:var(--ink); } .libRow .exName small.muted { font-size:12px; color:var(--sub); } .libRow .exName small.libNo { color:var(--warnT); } .libRow .btn { flex:none; width:auto; margin:0; padding:0 var(--evena-space-4); } .libNo { color:var(--warnT); } .picks { display:flex; flex-wrap:wrap; gap:var(--evena-space-2); } .pickBtn { min-height:44px; padding:0 var(--evena-space-4); border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:var(--evena-text-body-sm); font-weight:600; cursor:pointer; } .pickBtn.on { background:var(--tint2); border-color:var(--evena-primary); color:var(--evena-primary-pressed); } .fitQ { margin:var(--evena-space-3) 0 var(--evena-space-2); font-weight:600; } #fitOk { width:100%; margin-top:var(--evena-space-4); } .fitLine { width:100%; min-height:52px; margin:var(--evena-space-3) 0; padding:var(--evena-space-2) var(--evena-space-4); display:flex; justify-content:space-between; align-items:center; gap:var(--evena-space-3); text-align:left; border:0; border-radius:20px; background:var(--tint); color:var(--ink); font-size:var(--evena-text-body-sm); cursor:pointer; } .fitLine .go { flex:none; font-weight:700; color:var(--evena-primary); } .exFocus { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; } .chipF { font-size:12px; font-weight:600; padding:3px 10px; border-radius:99px; background:color-mix(in srgb, var(--series) 12%, transparent); color:var(--series); }
+  .skip { font-size:12px; color:var(--warnT); }
+  .fbRow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; font-size:13px; }
+  .fbBtn { border:1px solid var(--grid); background:var(--card); color:inherit; border-radius:16px; padding:5px 10px; font-size:13px; }
+  .fbBtn.on { background:var(--accent, var(--pri)); color:#fff; border-color:transparent; }
+  .exLvNow { font-size:14px; font-weight:700; color:var(--warnT); margin:8px 0 0; }
+  .exGoal { font-size:14px; margin:10px 0 4px; } .exTxt { font-size:13px; margin:2px 0; }
+  .exCard ol, #exBody ul { margin:2px 0; padding-left:20px; font-size:13px; } .exCard ol li { margin:3px 0; }
+  .exFeel { font-size:13px; color:var(--goodT); margin:8px 0 2px; }
+  .exLv { display:flex; flex-direction:column; gap:2px; font-size:12px; color:var(--sub); margin:6px 0 0; }
+  .btn.big { width:100%; font-size:17px; padding:15px; }
+  .exDose { font-size:15px; font-weight:700; color:var(--series); margin:2px 0 8px; }
+  .strip { display:flex; gap:8px; overflow-x:auto; padding:8px 0 4px; scroll-snap-type:x mandatory; }
+  .stepBox { flex:0 0 46%; max-width:180px; scroll-snap-align:start; border:1px solid var(--grid); border-radius:12px; padding:6px; position:relative; background:var(--card); }
+  .stepBox .fig { width:100%; height:auto; display:block; }
+  .stepBox p { font-size:14px; line-height:1.4; margin:4px 2px; font-weight:500; }
+  .stepNo { position:absolute; top:6px; left:6px; width:24px; height:24px; border-radius:50%; background:var(--series); color:#fff; font-weight:700; display:grid; place-items:center; font-size:13px; }
+  .exRep { font-size:13px; font-weight:600; margin:4px 0; }
+  .mist { font-size:13px; margin:6px 0; } .mist div { display:flex; flex-wrap:wrap; gap:6px; margin:3px 0; } .mist .no { color:var(--badT); } .mist .yes { color:var(--goodT); font-weight:600; }
+  .mtLive { width:100%; max-width:520px; display:grid; grid-template-columns:auto 1fr auto 1fr; gap:6px 8px; align-items:center; font-size:13px; margin:8px 0 2px; }
+  .mtLive[hidden] { display:none; }
+  .mtLive .bw { height:12px; border-radius:6px; background:var(--grid); overflow:hidden; } .mtLive .bw i { display:block; height:100%; width:0; background:var(--series); transition:width .15s; }
+  .mtHint { font-size:15px; font-weight:700; min-height:22px; text-align:center; }
+  .mtHint.good { color:var(--goodT); } .mtHint.warn { color:var(--warnT); }
+  .prof { max-width:520px; width:100%; }
+  .prof .alert { border:1px solid var(--badT); color:var(--badT); border-radius:10px; padding:10px; font-size:14px; font-weight:600; margin:8px 0; }
+  .prof .find li { margin:4px 0; font-size:14px; }
+  .prow { border-bottom:1px solid var(--grid); padding:8px 0; font-size:13px; }
+  .prow .pb { display:grid; grid-template-columns:auto 1fr auto; white-space:nowrap; gap:4px 6px; align-items:center; margin-top:4px; }
+  .prow .pb .bw { height:10px; border-radius:5px; background:var(--grid); overflow:hidden; } .prow .pb .bw i { display:block; height:100%; background:var(--series); }
+  .pill.ok { background:color-mix(in srgb, var(--goodT) 15%, transparent); color:var(--goodT); }
+  .pill.diff { background:color-mix(in srgb, var(--warnT) 15%, transparent); color:var(--warnT); }
+  .pill.strong { background:color-mix(in srgb, var(--badT, var(--bad)) 15%, transparent); color:var(--badT, var(--bad)); }
+  .mtCard { border:1px dashed var(--series); border-radius:12px; padding:12px; margin:10px 0; }
+  body.playing { overflow:hidden; }
+  .plTop { width:100%; max-width:520px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:17px; }
+  .plLabel { font-size:15px; font-weight:700; color:var(--series); min-height:22px; margin-top:6px; }
+  .ovSpot { animation:ovPulse 1.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; } @keyframes ovPulse { 50% { transform:scale(1.12); } } @media (prefers-reduced-motion:reduce) { .ovSpot { animation:none; } }
+  .plSay { font-size:22px; font-weight:700; text-align:center; line-height:1.45; max-width:520px; margin:10px 0 4px; min-height:64px; }
+  .plSec { font-size:44px; font-weight:800; color:var(--series); }
+  .plBarWrap { width:100%; max-width:520px; height:8px; border-radius:4px; background:var(--grid); overflow:hidden; margin:6px 0 10px; }
+  .plBtns { display:flex; gap:8px; width:100%; max-width:520px; margin:4px 0; } .plBtns .btn { flex:1; font-size:16px; padding:12px; }  .coachLead { font-size:14px; margin:4px 0 8px; }
+  .focus { border:1px solid var(--grid); border-radius:10px; padding:8px 10px; margin:6px 0; }
+  .focus summary { cursor:pointer; font-size:14px; }
+  .pill { font-size:12px; font-weight:600; padding:1px 8px; border-radius:99px; margin-left:4px; }
+  .pill.warn { background:color-mix(in srgb, var(--warnT) 15%, transparent); color:var(--warnT); }
+  .pill.bad { background:color-mix(in srgb, var(--badT, var(--bad)) 15%, transparent); color:var(--badT, var(--bad)); }
+  .fFound { font-size:14px; font-weight:600; margin:8px 0 4px; }
+  .fH { font-size:13px; font-weight:700; margin:10px 0 2px; }
+  .focus ul, #coachBody ol { margin:2px 0; padding-left:18px; font-size:13px; }
+  .focus ul.todo li { margin:2px 0; }
+  .fCheck { font-size:12px; color:var(--sub); background:var(--bg2, rgba(127,127,127,.08)); border-radius:8px; padding:6px 8px; margin:8px 0 2px; }
+  .ex { margin:4px 0; font-size:13px; } .ex summary { cursor:pointer; }
+  .ask label { display:flex; gap:6px; margin:4px 0; font-size:13px; }  .barLegend .lg span { white-space:nowrap; }
+  .barRow .amt { display:block; font-weight:400; font-size:11px; color:var(--sub); white-space:nowrap; }
+  @media (max-width:480px) { .barRow .amt { display:inline; margin-left:6px; } }
+  @media (max-width:480px) {
+    .barRow { grid-template-columns: 1fr auto; row-gap:0; margin:6px 0; }
+    .barRow svg { grid-column: 1 / -1; grid-row: 2; }
+    .barLegend { grid-template-columns: 1fr; } .barLegend > span:not(.lg) { display:none; }
+  }
+  .fullTrend { margin-top:12px; } .fullTrend summary { cursor:pointer; font-size:13px; color:var(--pri); }
+ .next { margin:0 0 10px; padding:8px 10px; border-radius:8px; background:var(--bg); font-size:13px; }
+ .next.due { font-weight:600; color:var(--goodT); }
+  .pass { color:var(--goodT); font-weight:600; } .fail { color:var(--badT); font-weight:600; }
+  .shot img { width:100%; border-radius:8px; display:block; }
+  aside { display:flex; flex-direction:column; gap:16px; }
+  /* 그래프는 한 줄에 하나(옆 칸 340px에 두 개를 넣으면 글씨가 너무 작아진다) */
+  .charts { display:grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  .chartTitle { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .help { font-size: 13px; line-height: 1.65; } .help summary { cursor: pointer; font-size: 14px; }
+  .help h3 { font-size: 13px; margin: 14px 0 4px; } .help ul { padding-left: 18px; margin: 4px 0; }
+  .help dt { font-weight: 600; margin-top: 8px; } .help dd { margin: 2px 0 0; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  /* 휴대폰: 여백을 줄이고 카메라 화면을 크게, 버튼은 손가락 크기로 */
+  @media (max-width: 600px) {
+    main { padding: 12px; gap: 12px; }
+    .card { padding: 10px; }
+    .stage { max-height: 68vh; width: 100%; }
+    .hint { font-size: 14px; bottom: 12px; max-width: 92%; white-space: normal; text-align: center; }
+    .btn { padding: 12px 14px; font-size: 15px; flex: 1 1 auto; text-align: center; }
+    h1 { font-size: 18px; }
+  }
+  /* ── 결과·운동 화면 공통 ── */
+  body.viewMode main > :not(.view) { display:none !important; } body.viewMode main { grid-template-columns:1fr; max-width:560px; padding-bottom:0; }
+  .view[hidden] { display:none; } .view h1 { font-size:27px; line-height:1.25; letter-spacing:-.02em; margin:0; text-wrap:balance; } .view h2 { font-size:16px; margin:0 0 10px; }
+  .view .muted { font-size:13px; line-height:1.55; }
+  .back { border:0; background:none; color:var(--sub); font-size:16px; padding:10px 12px 10px 0; min-height:44px; cursor:pointer; }
+  .eyebrow { margin:0 0 6px; font-size:13px; font-weight:600; color:var(--series); }
+  .panel { background:var(--card); border-radius:20px; padding:18px; margin:12px 0; }
+  .fTop { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:15px; } .panel .fRow:last-child { border-bottom:0; padding-bottom:0; } .panel .fRow p { margin:4px 0 0; font-size:14px; color:var(--sub); line-height:1.5; }
+  .resHero { display:grid; grid-template-columns:128px 1fr; gap:18px; align-items:center; margin:4px 0 18px; } .resHero .muted { margin:8px 0 0; }
+  .resPic { aspect-ratio:3/4; border-radius:20px; overflow:hidden; background:var(--card); display:grid; place-items:center; } .resPic img { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); } .resPic .fig { width:92%; height:auto; }
+  .balHead { display:flex; justify-content:space-between; font-size:12px; color:var(--sub); } .bal { padding:8px 0 2px; } .bal .fTop { font-size:14px; } .bal b { font-size:13px; } .bal svg { display:block; }
+  .panel details summary { cursor:pointer; font-size:15px; min-height:32px; } .panel .btn { width:100%; margin-top:10px; padding:13px; border-radius:14px; font-size:15px; }
+  .cta { position:sticky; bottom:0; z-index:5; padding:14px 0 calc(16px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) 28%); }
+  .cta .btn { border-radius:18px; font-size:18px; font-weight:700; padding:17px; margin:0; } .cta span { font-size:14px; font-weight:500; opacity:.85; margin-left:6px; }
+  /* 운동 목록 */
+  .exHero { background:var(--ink); color:#fff; border-radius:24px; padding:22px 20px 18px; margin:4px 0 14px; } .exHero .eyebrow { color:var(--evena-border); }
+  .exStat { display:flex; gap:22px; margin:14px 0 18px; font-size:15px; color:var(--evena-border); } .exStat b { font-size:38px; font-weight:700; color:#fff; letter-spacing:-.03em; margin-right:3px; font-variant-numeric:tabular-nums; }
+  .seg { display:flex; background:rgba(255,255,255,.1); border-radius:14px; padding:4px; } .seg button { flex:1; border:0; background:none; color:var(--evena-border); font-size:15px; font-weight:600; padding:11px 6px; border-radius:11px; cursor:pointer; } .seg button.on { background:#fff; color:var(--ink); }
+  .exList { background:var(--card); border-radius:20px; padding:4px 16px; margin:12px 0; } .exCard + .exCard { border-top:1px solid var(--grid); } .exCard[open] { padding-bottom:16px; }
+  .exHead { display:flex; align-items:center; gap:14px; padding:12px 0; cursor:pointer; list-style:none; } .exHead::-webkit-details-marker { display:none; }
+  .exPic { flex:none; width:58px; height:58px; border-radius:16px; overflow:hidden; background:var(--bg); } .exPic .fig { width:58px; height:auto; display:block; } .exPic .fig text { display:none; }
+  .exName { min-width:0; } .exName b { display:block; font-size:16px; } .exName small { color:var(--sub); font-size:13px; }
+  .chev { margin-left:auto; flex:none; width:9px; height:9px; border-right:2px solid var(--sub); border-bottom:2px solid var(--sub); transform:rotate(45deg); transition:transform .2s; } .exCard[open] .chev { transform:rotate(225deg); }
+  #exBody .ask, #exBody .mtCard { border:0; background:var(--card); border-radius:20px; padding:14px 16px; margin:12px 0; } #exBody .ask summary, #exBody .mtCard summary { cursor:pointer; font-size:15px; min-height:28px; }
+  .view button:focus-visible, .view summary:focus-visible, #player button:focus-visible { outline:3px solid var(--series); outline-offset:2px; }
+  /* 운동 중: 화면 가득 얼굴, 아래에 할 일 하나 */
+  #player { position:fixed; inset:0; z-index:50; background:var(--ink); color:#fff; display:flex; flex-direction:column; --grid:rgba(255,255,255,.16); --sub:var(--evena-border); --series:var(--evena-measure); } #player[hidden] { display:none; }
+  #player .plStage { position:relative; flex:1; min-height:0; width:100%; max-width:560px; margin:0 auto; display:grid; place-items:center; overflow:hidden; }
+  #player .camWrap { position:absolute; inset:0; } #plCam { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; } #plCam[hidden] { display:none; }
+  #plOv { position:absolute; inset:0; width:100%; height:100%; transform:scaleX(-1); pointer-events:none; } /* 영상과 똑같이 거울 반전·자르기 */
+  .ovSpot { animation:ovPulse 1.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; } @keyframes ovPulse { 50% { transform:scale(1.12); } }
+  #plFig { position:relative; z-index:1; background:#fff; border-radius:28px; padding:14px; margin-top:64px; } #plFig:empty { display:none; } #plFig .fig { display:block; height:min(42vh, 340px); width:auto; max-width:74vw; }
+  /* 거울을 켜면 그림은 구석에 작게, 얼굴 위 표시가 있으면 숨김 */
+  #player.mir #plFig { position:absolute; left:14px; top:92px; margin:0; padding:5px; border-radius:16px; } #player.mir #plFig .fig { height:96px; } #player.mir.ov #plFig { display:none; }
+  .plHead { position:absolute; z-index:2; top:0; left:0; right:0; padding:calc(12px + env(safe-area-inset-top)) 16px 34px; background:linear-gradient(rgba(11,15,25,.72), transparent); }
+  .plSegs { display:flex; gap:4px; margin-bottom:10px; } .plSegs i { flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,.28); } .plSegs i.on { background:#fff; } .plSegs i.now { background:var(--evena-measure); }
+  .plHead .plTop { max-width:none; font-size:18px; } .plX { flex:none; width:44px; height:44px; border:0; border-radius:50%; background:rgba(255,255,255,.16); color:#fff; font-size:17px; cursor:pointer; }
+  .camTag { position:absolute; z-index:2; left:16px; right:16px; bottom:16px; padding:12px 14px; border-radius:16px; font-size:18px; font-weight:700; line-height:1.35; text-align:center; background:rgba(17,24,39,.82); color:#fff; } .camTag[hidden] { display:none; }
+  .camTag.good { background:rgba(6,118,71,.93); } .camTag.warn { background:rgba(181,71,8,.94); }
+  .plSheet { width:100%; max-width:560px; margin:0 auto; padding:16px 18px calc(14px + env(safe-area-inset-bottom)); } #player #plHint { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .plNow { display:grid; grid-template-columns:68px 1fr; gap:16px; align-items:center; min-height:84px; }
+  #player .plSec { --p:0%; width:68px; height:68px; border-radius:50%; display:grid; place-items:center; font-size:25px; color:#fff; font-variant-numeric:tabular-nums; background:radial-gradient(closest-side, var(--ink) 84%, transparent 85%), conic-gradient(var(--evena-measure) var(--p), rgba(255,255,255,.16) 0); }
+  #player .plSay { text-align:left; font-size:20px; margin:0; min-height:0; line-height:1.4; } #player .plLabel { margin:0 0 2px; font-size:13px; min-height:0; color:var(--evena-border); }
+  #player .plBtns { max-width:none; margin:14px 0 0; display:grid; grid-template-columns:1fr 1fr 1fr 1.4fr; gap:8px; } .plSheet button { border:0; border-radius:18px; min-height:62px; background:rgba(255,255,255,.1); color:var(--evena-border); font-size:13px; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+  .plSheet button svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } .plSheet button.on { color:#fff; background:rgba(255,255,255,.2); } .plSheet button.go { background:var(--pri); color:#fff; font-size:15px; }
+  #player.over .plSec, #player.over #plVoice, #player.over #plMirror, #player.over #plPause { display:none; } #player.over .plNow { grid-template-columns:1fr; } #player.over .plBtns { grid-template-columns:1fr; }
+  @media (prefers-reduced-motion:reduce) { .ovSpot { animation:none; } .chev { transition:none; } }
+  /* 실제 얼굴 위에 그린 결과 */
+  .faceCv { width:100%; height:auto; display:block; border-radius:16px; background:var(--ink); }
+  .resHero.one { grid-template-columns:1fr; } .resFace { margin:0 0 14px; } .resFace figcaption { font-size:13px; color:var(--sub); margin-top:8px; line-height:1.5; }
+  /* ── 디자인 기준(docs/design) ── */
+  body { font-family:var(--evena-font); font-size:var(--evena-text-body); } body.viewMode main { max-width:var(--evena-content-max); padding:var(--evena-space-4) var(--evena-screen-padding) var(--evena-space-8); display:block; }
+  .card, .panel, .exList, .exHero, #exBody .ask, #exBody .mtCard { border:1px solid var(--line); border-radius:var(--evena-radius-card); padding:var(--evena-space-5); margin:0 0 var(--evena-space-4); }
+  .btn { min-height:var(--evena-button-height); border-radius:var(--evena-radius-button); font-size:var(--evena-text-body); padding:0 var(--evena-space-4); } .btn.pri, .cta .btn { font-weight:700; } .btn.pri:active { background:var(--evena-primary-pressed); } .btn:disabled, .btn.pri:disabled { background:var(--line); border-color:var(--line); color:var(--sub); }
+  a.btn { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; } .view h1 { font-size:var(--evena-text-title); } .view h1.display { font-size:var(--evena-text-display); line-height:1.25; } .view h2, .mv h3 { font-size:var(--evena-text-heading); } .view .muted, .sub { font-size:var(--evena-text-body-sm); }
+  .lead { font-size:var(--evena-text-body); color:var(--sub); line-height:1.55; margin:var(--evena-space-3) 0 var(--evena-space-6); } .priv { text-align:center; font-size:var(--evena-text-body-sm); color:var(--sub); margin:var(--evena-space-3) 0 var(--evena-space-8); }
+  .brand { display:flex; align-items:center; gap:var(--evena-space-2); font-size:var(--evena-text-heading); margin:var(--evena-space-4) 0 72px; } .brand svg { width:36px; height:36px; } #homeView .card .btn { width:100%; }
+  #todayCard { margin-top:var(--evena-space-5); } #todayCard .muted { margin:0 0 var(--evena-space-3); } #exBody .ask label { flex-wrap:nowrap; gap:var(--evena-space-3); padding:var(--evena-space-2) 0; font-size:var(--evena-text-body-sm); line-height:1.5; } #exBody .ask input { width:24px; height:24px; flex:none; } .priv a { display:inline-flex; align-items:center; min-height:var(--evena-touch-min); color:var(--sub); } /* 홈의 강한 버튼은 하나: 잰 적이 없거나 재는 날이면 분석, 아니면 오늘의 운동 */
+  #tabs { position:fixed; z-index:20; left:0; right:0; bottom:0; display:flex; justify-content:center; background:var(--card); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); } #tabs[hidden] { display:none; } body:has(#tabs:not([hidden])) main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  #tabs a { flex:1; max-width:143px; min-height:60px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:13px; color:var(--sub); text-decoration:none; } #tabs svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; } #tabs a[aria-current] { color:var(--pri); font-weight:700; }
+  #shootView .card { border:0; background:none; padding:0; } #shootView .stage { border-radius:var(--evena-radius-card); background:var(--ink); } #shootView .row .btn, #upload { width:100%; } #upload { margin-top:var(--evena-space-2); } .upMir { display:flex; gap:8px; align-items:center; min-height:44px; font-size:13px; color:var(--sub); }
+  .hint { width:calc(100% - 32px); text-align:center; white-space:normal; font-size:var(--evena-text-heading); font-weight:700; border-radius:var(--evena-radius-button); padding:14px; background:rgba(33,29,46,.86); } .hint.ok { background:var(--evena-success); }
+  .count, .dir { position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:112px; font-weight:800; text-shadow:0 2px 16px rgba(33,29,46,.7); pointer-events:none; } .prog3 { position:absolute; top:12px; right:12px; padding:6px 14px; border-radius:999px; background:rgba(33,29,46,.86); color:#fff; font-size:15px; font-weight:700; } .prog3:empty { display:none; } .coach { background:none; border:0; font-size:15px; color:var(--sub); padding:0; }
+  .exHero { background:var(--ink); } .exHero .eyebrow, #player .plLabel { color:var(--evena-border); } .seg button.on { color:var(--ink); } .exNo { flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--bg); border:1px solid var(--line); font-weight:700; font-size:15px; } .exNo.done { background:var(--evena-success); color:#fff; border:0; }
+  #player { background:var(--ink); --sub:var(--evena-border); } .plHead { background:linear-gradient(rgba(33,29,46,.8), transparent); } #player .plSec { background:radial-gradient(closest-side, var(--ink) 84%, transparent 85%), conic-gradient(var(--evena-measure) var(--p), rgba(255,255,255,.18) 0); } .plSegs i.now { background:var(--evena-measure); } .plSheet button.go { background:var(--pri); }
+  .camTag { background:rgba(33,29,46,.88); } .camTag.good { background:var(--evena-success); } .camTag.warn { background:var(--evena-accent); } #player:not(.over) .plRemind { display:none; } .plRemind { width:100%; margin-top:8px; font-size:17px !important; }
+  .pill { white-space:nowrap; }
+  #player.mir #plFig { display:none; } /* 거울에서는 내 얼굴만 (그림 얼굴 없음) */ #recView h1, #setView h1 { margin:8px 0 16px; }
+  /* 검수표: 누르는 곳 44px 이상, 글자 13px 이상, 강한 버튼은 화면마다 하나 */
+  .view button, .view summary, #exBody .ask label, .view .ask label { min-height:44px !important; } .view summary:not(.exHead), .view .ask label { display:flex; align-items:center; gap:var(--evena-space-2); flex-wrap:wrap; }
+  .view summary:not(.exHead)::after { content:''; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--sub); border-bottom:2px solid var(--sub); transform:rotate(45deg); flex:none; } .view details[open] > summary:not(.exHead)::after { transform:rotate(225deg); }
+  .view .pill, .view .balHead, .view .mv dt, .view small, .view .amt, .view .chip, .view .muted, .view .barRow b, .view .barRow * { font-size:max(13px, 1em); } .view .pill, .view .mv dt, .view .balHead, .view small, .view .amt { font-size:13px; }
+  .exCard [data-play].pri { background:var(--btn); color:var(--ink); border-color:var(--line); font-weight:600; }
+  /* 운동 순서: 그림 얼굴 없이 번호와 글 */
+  #exBody .strip { flex-direction:column; overflow:visible; gap:0; padding:var(--evena-space-2) 0; } #exBody .stepBox .fig { display:none; } #exBody .stepBox { position:relative; width:auto; min-width:0; max-width:none; flex:none; border:0; background:none; border-radius:0; padding:var(--evena-space-2) 0 var(--evena-space-2) 36px; min-height:40px; text-align:left; font-size:var(--evena-text-body-sm); line-height:1.5; }
+  /* 2026-12-16 화면 평가 반영: 낱말 중간 줄바꿈 막기, 넓은 화면 탭, 아래 버튼 뒤로 글이 비치지 않게 */
+  body { word-break:keep-all; overflow-wrap:break-word; } .priv { color:var(--ink); margin-bottom:var(--evena-space-6); } .brand { margin-bottom:var(--evena-space-8); }
+  .cta { background:var(--bg); border-top:1px solid var(--line); padding-top:var(--evena-space-3); margin:var(--evena-space-4) calc(-1 * var(--evena-screen-padding)) 0; padding-left:var(--evena-screen-padding); padding-right:var(--evena-screen-padding); }
+  body:has(#tabs:not([hidden])) #exView .cta { bottom:calc(60px + env(safe-area-inset-bottom)); padding-bottom:var(--evena-space-3); } /* 탭 위에 놓는다 */
+  @media (min-width:600px) { #tabs { left:50%; right:auto; width:var(--evena-content-max); transform:translateX(-50%); border:1px solid var(--line); border-bottom:0; border-radius:var(--evena-radius-card) var(--evena-radius-card) 0 0; } }
+  #shootView.live #upBox { display:none; } #upBox .muted { margin:var(--evena-space-2) 0 0; } .upMir input { flex:none; width:20px; height:20px; }
+  #player.mir.side #plFig { display:block; top:auto; bottom:14px; } #player.mir.side #plFig .fig { height:104px; } #player.mir.side .plStage:has(#plCamTag:not([hidden])) #plFig { bottom:104px; } /* 아래 안내 칸과 겹치지 않게(휴대폰 녹화 12/18) */ /* 얼굴을 가리지 않게 아래 구석으로(평가 12/18) */ /* 혀·턱 당기기는 얼굴 위에 표시할 수 없어 작은 옆모습 그림을 보여 준다 */
+  #publicNote a { display:inline-flex; align-items:center; min-height:var(--evena-touch-min); }
+  #player #plPain { width:100%; min-height:44px; margin-top:8px; font-size:14px; } #player.over #plPain, #player #plRemind[hidden] { display:none; } .stopBox { padding:var(--evena-space-4); border-radius:var(--evena-radius-card); background:var(--card); border:2px solid var(--badT); margin:var(--evena-space-4) 0; } .stopBox h2 { margin:0 0 8px; color:var(--badT); } .stTbl { width:100%; border-collapse:collapse; margin:8px 0; } .view .stTbl td { text-align:left; padding:8px 4px; font-size:14px; border-top:1px solid var(--line); vertical-align:top; } .stTbl tr.on td { font-weight:700; color:var(--ink); } .stNote { margin:10px 0 12px; font-size:14px; line-height:1.5; }
+  .exThumb { position:relative; flex:none; width:60px; height:60px; border-radius:var(--evena-space-4); background:var(--bg); border:1px solid var(--line); display:grid; place-items:center; } .exThumb .fig { width:52px; height:52px; } .exThumb text { display:none; } .exThumb .exNo { position:absolute; left:-6px; top:-6px; width:24px; height:24px; font-size:var(--evena-text-caption); background:var(--card); } .exThumb .exNo.done { background:var(--evena-success); } .thumbs { display:flex; gap:var(--evena-space-2); margin:0 0 var(--evena-space-4); }
+  #player #plLeft { display:block; font-size:var(--evena-text-caption); font-weight:400; color:var(--evena-border); } .plReps { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 var(--evena-space-2); } .plReps:empty { display:none; } .plReps i { width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,.22); } .plReps i.on { background:#fff; } .plReps i.now { background:var(--evena-measure); }
+  .plWait { display:inline-block; margin:2px 0; padding:2px 10px; border-radius:999px; background:var(--evena-measure); color:var(--evena-text); font-size:13px; font-weight:700; } #player .plSec.aim { font-size:16px; } #player.mir .plNow { min-height:108px; } .plWait[hidden], .plFree[hidden] { display:none; } #player .plFree:not([hidden]) { display:block; min-height:44px; margin:6px 0; padding:0 14px; border:1px solid currentColor; border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:600; } #player .plSec.wait { opacity:.55; } #player #plLabel { font-size:var(--evena-text-body-sm); font-weight:700; } #player.hold .plSec { background:radial-gradient(closest-side, var(--ink) 84%, transparent 85%), conic-gradient(var(--evena-success) var(--p), rgba(255,255,255,.18) 0); } #player:not(.over) .plBtns { grid-template-columns:repeat(4,1fr) 1.3fr; } #player.over #plPrev { display:none; }
+  #plDone, #plFeel { display:none; } #player.over { overflow:auto; } #player.over .plStage { flex:none; overflow:visible; padding:72px var(--evena-space-5) 0; box-sizing:border-box; } #player.over #plDone { display:block; width:100%; background:var(--card); color:var(--ink); --sub:var(--evena-text-sub); border-radius:var(--evena-radius-card); padding:var(--evena-space-5); box-sizing:border-box; text-align:center; } #player.over #plFeel:not(:empty) { display:block; } #plDone .jKey { justify-content:center; font-size:var(--evena-text-caption); }
+  .doneMark { width:72px; height:72px; } .doneMark circle { fill:var(--evena-success); } .doneMark path { fill:none; stroke:#fff; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:44; animation:doneDraw .6s .15s both; } @keyframes doneDraw { from { stroke-dashoffset:44; } to { stroke-dashoffset:0; } } #plDone .jDots .now { animation:donePop .5s .7s both; } @keyframes donePop { from { transform:scale(.4); } 60% { transform:scale(1.15); } to { transform:none; } } @media (prefers-reduced-motion:reduce) { .doneMark path, #plDone .jDots .now { animation:none; } }
+  .stBar { height:10px; border-radius:5px; background:var(--line); overflow:hidden; margin:var(--evena-space-2) 0 0; } .stBar i { display:block; height:100%; background:var(--pri); } #plDone p { margin:var(--evena-space-4) 0 0; font-size:var(--evena-text-body-sm); font-weight:700; } #plFeel p { margin:var(--evena-space-4) 0 var(--evena-space-2); font-weight:700; } #plFeel div { display:grid; gap:var(--evena-space-2); } #plFeel button { min-height:48px; font-size:var(--evena-text-body-sm); }
+  #player:not(.over) #plAgain { display:none; } #plAgain { width:100%; margin-top:8px; font-size:17px; }
+  .view .chipF, .view .chartTitle, .view td, .view th { font-size:13px; } .view h2 .muted { font-size:13px; font-weight:400; } .view .myDays { display:grid; grid-template-columns:repeat(7, 1fr); } .view .myDays .pickBtn { padding-left:0; padding-right:0; text-align:center; } #myTime { width:100%; min-height:48px; box-sizing:border-box; padding:0 var(--evena-space-4); border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; } #recGo { width:100%; margin-bottom:var(--evena-space-4); }
+  /* 전후 사진 (core/photos.js) */
+  .phWipe { --x:50%; position:relative; margin:var(--evena-space-3) 0; border-radius:var(--evena-space-3); overflow:hidden; aspect-ratio:3/4; background:var(--line); } .phWipe[hidden], .phTwo.pick img { display:none; } .phWipe img { position:absolute; inset:0; width:100%; height:100%; display:block; } .phWipe img:first-child { clip-path:inset(0 calc(100% - var(--x)) 0 0); z-index:1; }
+  .phWipe i { position:absolute; z-index:2; top:0; bottom:0; left:var(--x); width:3px; margin-left:-1.5px; background:var(--card); pointer-events:none; } .phWipe i::after { content:'↔'; position:absolute; top:50%; left:50%; width:44px; height:44px; margin:-22px; border-radius:50%; background:var(--card); color:var(--pri); display:grid; place-items:center; font-style:normal; font-weight:700; font-size:var(--evena-text-heading); }
+  .phWipe b { position:absolute; z-index:2; top:var(--evena-space-3); left:var(--evena-space-3); padding:var(--evena-space-1) var(--evena-space-3); border-radius:var(--evena-radius-chip); background:var(--card); font-size:var(--evena-text-caption); pointer-events:none; } .phWipe b + b { left:auto; right:var(--evena-space-3); } .phWipe input { position:absolute; z-index:3; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y; } .phWipe:focus-within { outline:3px solid var(--series); outline-offset:2px; }
+  .jDots { list-style:none; margin:var(--evena-space-4) 0 var(--evena-space-3); padding:0; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--evena-space-3); } .jDots li { box-sizing:border-box; min-width:0; min-height:0; padding:0; margin:0; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; font-size:var(--evena-text-caption); font-variant-numeric:tabular-nums; background:var(--bg); color:var(--sub); border:1px solid var(--line); } .jDots .ex { background:var(--pri); color:#fff; border-color:var(--pri); } .jDots .meas { box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--evena-measure); } .jDots .now { font-weight:700; outline:2px solid var(--ink); outline-offset:5px; } .jDots .now:not(.ex) { color:var(--ink); } .jDots .later { background:none; }
+  #jourHome { margin-top:var(--evena-space-4); } .view .jKey { font-size:var(--evena-text-caption); } .jKey { display:flex; gap:var(--evena-space-4); margin:0; } .jKey i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:-1px; } .jKey .ex { background:var(--pri); } .jKey .meas { box-sizing:border-box; border:2px solid var(--evena-measure); }
+  .view .jHead { font-size:var(--evena-text-title); line-height:1.3; margin:0 0 var(--evena-space-2); text-wrap:balance; } #jourCard p { margin:0 0 var(--evena-space-2); font-size:var(--evena-text-body-sm); line-height:1.55; } .jStat { display:grid; grid-template-columns:auto 1fr; gap:var(--evena-space-6); margin:var(--evena-space-4) 0 0; } .jStat dt { font-size:var(--evena-text-caption); color:var(--sub); } .jStat dd { margin:0; font-size:var(--evena-text-heading); font-weight:700; } #recPh .btn, #jourHome .btn { width:100%; }
+  .phTwo { display:grid; grid-template-columns:1fr 1fr; gap:var(--evena-space-2); margin:var(--evena-space-3) 0; } .phTwo.one { grid-template-columns:1fr; } .phTwo.one figure:not(.on) { display:none; } .phTwo figure { margin:0; min-width:0; } .phTwo img { width:100%; aspect-ratio:3/4; display:block; border-radius:var(--evena-space-3); background:var(--line); }
+  .phTwo select { width:100%; min-height:var(--evena-touch-min); margin-top:var(--evena-space-2); border:1px solid var(--sub); border-radius:var(--evena-space-3); background:var(--card); color:inherit; font:inherit; font-size:var(--evena-text-body-sm); padding:0 var(--evena-space-2); } #phBox .btn { width:100%; } .phBtns { display:grid; gap:var(--evena-space-2); }
+  /* ── 12/22 화면 다듬기: 옅은 보라 바탕, 부드러운 그림자, 얼굴 그림 ── */
+  :root { --tint:color-mix(in srgb, var(--evena-primary) 9%, var(--evena-surface)); --tint2:color-mix(in srgb, var(--evena-primary) 18%, var(--evena-surface)); --soft:0 6px 24px rgba(33,29,46,.07); }
+  .card, .panel, .exList { box-shadow:var(--soft); border-color:transparent; } .btn.pri.big, .cta .btn.pri { box-shadow:0 8px 20px color-mix(in srgb, var(--evena-primary) 26%, transparent); } .btn { transition:transform .12s; } .btn:active { transform:scale(.985); } .eyebrow { color:var(--evena-primary); }
+  .hero { position:relative; display:grid; place-items:end center; height:248px; margin:0 0 var(--evena-space-5); border-radius:28px; overflow:hidden; background:radial-gradient(circle at 50% 40%, var(--evena-surface), var(--tint) 58%, var(--tint2)); } .hero[hidden] { display:none; } .hero .fig { height:236px; width:auto; } .hero .fig text { display:none; }
+  .hero span { position:absolute; padding:6px 12px; border-radius:var(--evena-radius-chip); background:var(--evena-surface); box-shadow:var(--soft); font-size:var(--evena-text-caption); font-weight:600; } .hero span:nth-of-type(1) { left:14px; top:74px; } .hero span:nth-of-type(2) { right:14px; top:142px; } .hero span:nth-of-type(3) { left:20px; bottom:26px; }
+  .how { list-style:none; margin:0 0 var(--evena-space-4); padding:0; display:grid; gap:var(--evena-space-4); } .how li { display:grid; grid-template-columns:44px 1fr; gap:var(--evena-space-3); align-items:center; font-size:var(--evena-text-body-sm); line-height:1.45; } .how b { display:block; font-size:var(--evena-text-body); } .how svg { width:44px; height:44px; padding:11px; box-sizing:border-box; border-radius:50%; background:var(--tint); fill:none; stroke:var(--evena-primary); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; } .how span { color:var(--sub); } .how[hidden] { display:none; }
+  .brand { margin-bottom:var(--evena-space-5); } #homeView h1.display { margin-bottom:var(--evena-space-2); } #homeLead { margin:0 0 var(--evena-space-5); }
+  /* 촬영 준비: 검은 빈 화면 대신 준비 모습 */
+  #prep { display:none; } #shootView.prep #prep { position:absolute; inset:0; display:grid; place-items:end center; background:radial-gradient(circle at 50% 40%, var(--evena-surface), var(--tint) 58%, var(--tint2)); } #prep .fig { height:228px; width:auto; } #prep .fig text { display:none; } #shootView.prep .stage { aspect-ratio:auto; height:240px; max-height:none; background:none; border-radius:28px; } #shootView.prep .hint { display:none; } #shootView.prep.failed .hint, #shootView.prep:has(#browBox.ask) .hint { display:block; bottom:12px; font-size:var(--evena-text-body-sm); } #shootView.prep .prog3 { display:none; }
+  #shootHow { margin:var(--evena-space-5) 0 var(--evena-space-3); } #shootView:not(.prep) #shootHow { display:none; } #browBox { padding:var(--evena-space-3) var(--evena-space-4); border-radius:var(--evena-radius-button); background:var(--tint); } #browBox.ask { outline:2px solid var(--evena-accent); } .browOk input, .view input[type=checkbox] { accent-color:var(--evena-primary); }
+  #upBox summary { justify-content:center; color:var(--sub); font-size:var(--evena-text-body-sm); min-height:48px; } #shootView h1 { margin-bottom:var(--evena-space-2); } #shootView .sub { margin-bottom:var(--evena-space-4); font-size:var(--evena-text-body-sm); line-height:1.55; }
+  #shootView .card { box-shadow:none; } #upBox { margin-top:var(--evena-space-2); }
+  /* 결과: 얼굴 지도 */
+  .mapFig { margin:0 0 var(--evena-space-4); padding:var(--evena-space-4) var(--evena-space-4) var(--evena-space-3); border-radius:28px; text-align:center; background:radial-gradient(circle at 50% 36%, var(--evena-surface), var(--tint) 62%, var(--tint2)); } .mapFig .fig { height:270px; width:auto; max-width:100%; } .mapFig figcaption { font-size:var(--evena-text-caption); color:var(--sub); line-height:1.5; margin-top:var(--evena-space-2); } .mapKey { display:flex; justify-content:center; gap:var(--evena-space-4); font-size:var(--evena-text-caption); font-weight:600; color:var(--ink); } .mapKey i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  .pickEx { display:grid; gap:var(--evena-space-3); } .pickEx div { display:grid; grid-template-columns:60px 1fr; gap:var(--evena-space-3); align-items:center; } .pickEx b { display:block; font-size:var(--evena-text-body); } .pickEx small { color:var(--sub); line-height:1.4; display:block; }
+  .exThumb { background:var(--tint); border:0; overflow:visible; } .exThumb .fig { width:56px; height:56px; } .exThumb .exNo { box-shadow:var(--soft); border:0; }
+  /* 운동 목록 머리: 어두운 칸 대신 옅은 보라 */
+  .exHero { background:linear-gradient(150deg, var(--tint2), var(--tint)); color:var(--ink); border:0; } .exHero .eyebrow { color:var(--evena-primary); } .exStat, .exStat b { color:var(--ink); } .seg { background:rgba(255,255,255,.62); } .seg button { color:var(--sub); } .seg button.on { background:var(--evena-primary); color:#fff; }
+  /* 운동 중: 거울을 끄면 밝은 화면 */
+  #player:not(.mir) { background:linear-gradient(var(--tint2), var(--tint) 46%, var(--evena-surface) 74%); color:var(--ink); --grid:var(--line); --sub:var(--evena-text-sub); --series:var(--evena-primary); } #player:not(.mir) .plHead { background:none; } #player:not(.mir) .plX { background:var(--evena-surface); color:var(--ink); box-shadow:var(--soft); }
+  #player:not(.mir) .plSegs i { background:rgba(255,255,255,.75); } #player:not(.mir) .plSegs i.on { background:var(--evena-primary); } #player:not(.mir) .plSegs i.now { background:var(--evena-measure); } #player:not(.mir) #plLeft { color:var(--evena-text-sub); }
+  #player:not(.mir) .camTag { top:92px; bottom:auto; left:50%; right:auto; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); box-sizing:border-box; padding:8px 14px; font-size:var(--evena-text-caption); font-weight:600; background:var(--evena-surface); color:var(--ink); box-shadow:var(--soft); } #player:not(.mir) #plFig { background:none; padding:0; margin-top:84px; } /* 그림의 '내 왼쪽·내 오른쪽'을 가리지 않게 위로(12/22) */ #player:not(.mir) #plFig .fig { height:min(48vh, 420px); max-width:94vw; }
+  #player:not(.mir) .plSheet { background:var(--evena-surface); border-radius:28px 28px 0 0; box-shadow:0 -8px 28px rgba(33,29,46,.08); } #player:not(.mir) .plLabel { color:var(--evena-primary); } #player:not(.mir) .plSec { color:var(--ink); background:radial-gradient(closest-side, var(--evena-surface) 84%, transparent 85%), conic-gradient(var(--evena-primary) var(--p), var(--line) 0); } #player.hold:not(.mir) .plSec { background:radial-gradient(closest-side, var(--evena-surface) 84%, transparent 85%), conic-gradient(var(--evena-success) var(--p), var(--line) 0); }
+  #player:not(.mir) .plReps i { background:var(--line); } #player:not(.mir) .plReps i.on { background:var(--evena-primary); } #player:not(.mir) .plReps i.now { background:var(--evena-measure); }
+  #player:not(.mir) .plSheet button { background:var(--tint); color:var(--evena-text-sub); } #player:not(.mir) .plSheet button.on { background:var(--tint2); color:var(--evena-primary-pressed); } #player:not(.mir) .plSheet button.go { background:var(--evena-primary); color:#fff; } #player:not(.mir) #plPain { background:none; text-decoration:underline; text-underline-offset:3px; } #player.over .plSheet { flex:1; }
+  .quiet { border:0 !important; background:none !important; color:var(--evena-danger) !important; } .noteIc { width:18px; height:18px; fill:none; stroke:var(--evena-primary); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+</style>
+</head>
+<body>
+<div id="player" hidden role="dialog" aria-label="운동 따라 하기">
+  <div class="plStage"><div id="plDone"></div><div id="plFig"></div><div class="camWrap"><video id="plCam" autoplay playsinline muted hidden></video><svg id="plOv" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <div class="plHead"><div class="plSegs" id="plSegs"></div><div class="plTop"><span><b id="plTitle"></b><small id="plLeft"></small></span><button class="plX" id="plClose" aria-label="그만하기">✕</button></div></div>
+    <span class="camTag" id="plCamTag" hidden></span></div>
+  <div class="plSheet">
+    <div class="mtLive" id="plLive" hidden><span>왼쪽</span><div class="bw"><i id="plLL"></i></div><span>오른쪽</span><div class="bw"><i id="plLR"></i></div></div>
+    <div class="mtHint" id="plHint" role="status"></div>
+    <div class="plNow"><div class="plSec" id="plSec"></div><div><div class="plReps" id="plReps" aria-hidden="true"></div><div class="plLabel" id="plLabel"></div><div class="plWait" id="plWait" hidden>맞게 하면 초가 이어져요</div><button class="plFree" id="plFree" hidden>카메라가 잘못 봐요. 그냥 이어 하기</button><p class="plSay" id="plSay" aria-live="polite"></p></div></div>
+    <ul class="plOver" id="plOver"></ul><div id="plFeel" role="group" aria-label="운동 느낌"></div>
+    <div class="plBtns"><button id="plPrev"></button><button id="plVoice"></button><button id="plMirror"></button><button id="plPause"></button><button class="go" id="plNext"></button></div><button id="plPain">불편해요, 이 운동 그만하기</button><button id="plAgain">다시 하기</button><button class="plRemind" id="plRemind">내일도 알려주세요</button>
+  </div>
+</div><main>
+<script>
+window.addEventListener('error', e => { if (e.target !== window && e.target.tagName !== 'SCRIPT' || window.evenaReady || document.getElementById('bootFail')) return;
+  const d = document.createElement('section'); d.id = 'bootFail'; d.className = 'view'; d.innerHTML = '<h1>새 화면을 받지 못했어요</h1><p class="lead">인터넷 연결을 확인하고 다시 열어 주세요. 내 기록은 그대로 있어요.</p><button class="btn pri big">다시 열기</button>';
+  d.querySelector('button').onclick = async () => { try { for (const k of await caches.keys()) await caches.delete(k); for (const r of performance.getEntriesByType('resource')) if (/\/core\/[^?]+\.js/.test(r.name)) await fetch(r.name, { cache: 'reload' }); await fetch(location.pathname, { cache: 'reload' }); } catch (e) { /* 인터넷이 없으면 그대로 다시 연다 */ } location.reload(); };
+  document.querySelector('main').prepend(d); }, true);
+</script>
+  <section id="homeView" class="view" hidden>
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 33h36a18 18 0 1 0-6 13" fill="none" stroke="var(--evena-primary)" stroke-width="7" stroke-linecap="round"/><path d="M32 4v56" stroke="var(--evena-measure)" stroke-width="3" stroke-dasharray="5 5"/></svg><b>이브나</b></div>
+    <div class="hero" id="homeHero" hidden></div>
+    <h1 class="display" id="homeTitle">내 얼굴,<br>어느 쪽이 다를까?</h1>
+    <p class="lead" id="homeSub" hidden></p>
+    <div class="card" id="todayCard" hidden></div>
+    <p class="lead" id="homeLead">사진 3장으로 얼굴 균형 6가지를 알려줘요.</p>
+    <button class="btn pri big" id="goShoot">분석 시작하기</button>
+    <div class="card" id="jourHome" hidden></div>
+    <p class="priv">사진은 기기 밖으로 나가지 않아요.<br>의료기기가 아니에요.<br><a href="../legal/privacy.html">개인정보 처리방침</a> · <a href="../legal/terms.html">이용약관</a></p>
+    <div class="card" id="coachCard" hidden>
+      <h2>최근 결과</h2>
+      <div id="coachBody"></div>
+    </div>
+    <div class="card" id="sampleCard" hidden>
+      <h2>이렇게 해요</h2>
+      <ul class="how"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><div><b>사진 3장 찍기</b><span>테두리에 맞추면 저절로 찍혀요</span></div></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="8"/><path d="M12 3v16M7 9.5h10M9 14h6"/></svg><div><b>내 얼굴 지도 보기</b><span>눈, 눈썹, 입, 코, 턱의 좌우를 봐요</span></div></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9.5v.1M15 9.5v.1"/></svg><div><b>나에게 맞춘 운동</b><span>하루 7분 안팎, 그림과 소리로 따라 해요</span></div></li></ul>
+      <h2>결과는 이렇게 보여요 <span class="pill warn">예시</span></h2>
+      <div class="balHead"><span>내 왼쪽</span><span>가운데</span><span>내 오른쪽</span></div>
+      <div id="sampleBody"></div>
+      <p class="muted">사진은 한 장만 찍으면 자세에 따라 결과가 흔들릴 수 있어서 3장을 비교해요.</p>
+    </div>
+  </section>  <section id="resView" class="view" hidden>
+    <button class="back" id="resBack" aria-label="처음 화면으로">‹ 처음</button>
+    <div id="resBody"></div>
+  </section>
+  <section id="exView" class="view" hidden>
+    <button class="back" id="exBack" aria-label="결과로 돌아가기">‹ 결과</button>
+    <div id="exBody"></div>
+  </section>
+  <section id="shootView" class="view prep" hidden>
+    <button class="back" id="shootBack">‹ 처음</button>
+    <h1 id="title">찍기 전에 준비해요</h1>
+    <p class="sub" id="sub">사진은 휴대폰 밖으로 나가지 않아요. 카메라 사용을 묻는 창이 뜨면 '허용'을 눌러 주세요.</p>
+    <div class="card">
+      <div class="stage" id="stage">
+        <video id="vid" playsinline muted hidden></video><div id="prep" aria-hidden="true"></div>
+        <canvas class="src" id="srcCanvas" hidden></canvas>
+        <canvas class="ov" id="ov" aria-hidden="true"></canvas>
+        <span class="tag" id="tag" hidden></span><div class="count" id="count" aria-hidden="true"></div><div class="dir" id="dir" aria-hidden="true"></div><div class="prog3" id="prog3"></div>
+        <div class="hint" id="hint" role="status" aria-live="polite">카메라를 준비하고 있어요…</div>
+      </div>
+      <div class="chips" id="chips" hidden></div>
+      <p class="coach" id="coach" aria-live="polite" role="status" hidden></p>
+      <ul class="how" id="shootHow"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg><div><b>창문이나 조명을 마주 봐요</b><span>등지면 얼굴이 어두워져요</span></div></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="14" rx="2"/><path d="M6 21l3-4M18 21l-3-4"/></svg><div><b>휴대폰을 눈높이에 세워요</b><span>손에 들면 각도가 흔들려요</span></div></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15a7 7 0 0114 0"/><path d="M12 8q-3-4-5-1.6T12 8q3-4 5-1.6T12 8"/></svg><div><b>앞머리를 넘기고 안경을 벗어요</b><span>머리띠나 집게핀이 편해요</span></div></li></ul>
+      <p class="muted" id="sameTime" hidden></p>
+      <!-- 앞머리 눈썹 가림은 자동으로 못 가려내서 찍기 전에 본인이 확인한다(평가 12/18) -->
+      <label class="browOk" id="browBox"><input type="checkbox" id="browOk"> 눈썹이 다 보여요 <span class="muted">(앞머리를 넘겼어요)</span></label>
+      <div class="row">
+        <button class="btn pri" id="start">카메라 켜기</button>
+        <button class="btn" id="again" hidden>다시 찍기</button>
+        <button class="btn" id="setBase" hidden>이 사진을 기준으로 정하기</button>
+      </div>
+      <details id="upBox"><summary>카메라 대신 사진 올리기</summary><button class="btn" id="upload">사진 올려서 분석하기</button><input type="file" id="upFile" accept="image/*" multiple hidden>
+      <p class="muted">왼쪽과 오른쪽을 바르게 알려주려고 여쭤봐요. 셀카에서 옷이나 간판 글자가 뒤집혀 보이면 체크해 주세요.</p>
+      <label class="upMir"><input type="checkbox" id="upMir"> 올릴 사진의 글자가 뒤집혀 보여요</label></details>
+    </div>
+  </section>
+  <section id="recView" class="view" hidden><h1>기록</h1><div class="card" id="recEmpty" hidden><p class="lead" id="recEmptyText" style="margin:0"></p></div><button class="btn pri big" id="recGo">분석 시작하기</button>
+    <div class="card" id="jourCard" hidden></div>
+    <div class="card" id="recPh" hidden></div>
+    <div class="card shot" id="shotCard" hidden>
+      <h2>방금 찍은 사진</h2>
+      <img id="shotImg" alt="방금 찍은 사진 (남이 보는 모습)">
+      <p class="muted">남이 보는 모습 · 사진 왼쪽이 본인 오른쪽이에요</p>
+      <table id="shotTbl"></table>
+      <div class="row"><a class="btn" id="dl" download>사진 저장 (이 기기)</a></div>
+    </div>
+    <div class="card" id="trendCard">
+      <h2>변화 기록 <span class="muted" id="sessInfo"></span></h2>
+      <div id="trend" class="muted">3장을 찍으면 1회 측정으로 저장해요. 첫 측정이 기준이 돼요.</div>
+      <div class="row"><button class="btn" id="remind">측정 알림을 캘린더에 넣기</button><button class="btn" id="shareBtn" hidden>기록 이미지 저장·공유</button></div>
+      <p class="muted" id="remindInfo" aria-live="polite">측정하는 날 같은 시각에 알려줘요. 알림은 휴대폰 캘린더가 보내요(앱 서버 없음).</p>
+    </div>
+    <div class="card" id="routineCard" hidden>
+      <h2>오늘의 관리 루틴 <span class="muted">초안 · 전문가 감수 전</span></h2>
+      <div id="routine"></div>
+    </div>
+    <details class="card help" id="helpCard">
+      <summary><b>이 숫자는 무엇인가요?</b> <span class="muted">측정 방법·항목·요령</span></summary>
+      <div id="help"></div>
+    </details>
+  </section>
+  <section id="setView" class="view" hidden><h1>설정</h1>
+    <div class="card" id="installCard" hidden>
+      <h2>홈 화면에 추가하면 앱처럼 열려요</h2>
+      <p class="muted" id="installText"></p>
+      <div class="row"><button class="btn pri" id="installBtn" hidden>홈 화면에 추가</button><button class="btn" id="installClose">닫기</button></div>
+    </div>
+    <details class="note" id="publicNote">
+      <summary><svg class="noteIc" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>사진은 휴대폰 밖으로 안 나가요 · 의료기기 아님</summary>
+      <p><b>개발 중인 시제품이에요.</b> 같은 조건으로 얼굴 좌우 차이를 기록해 보는 실험용 화면이며, 의료기기가 아니고 질환을 판단하거나 치료하는 용도가 아니에요.
+      사진은 어디에도 전송하지 않고 이 기기 안에서만 처리해요. 측정 숫자와 직접 남기기로 고른 사진만 이 브라우저에 저장되며, 아래 '내 기록 지우기'로 지울 수 있어요.
+      <br><a href="../legal/privacy.html">개인정보 처리방침</a> · <a href="../legal/terms.html">이용약관</a> · <a href="../legal/licenses.html">오픈소스 라이선스</a></p>
+    </details>
+    <div class="card" id="logCard">
+      <h2><span id="logTitle">내 기록 관리</span> <span class="muted" id="cnt"></span></h2>
+      <table id="sumTbl"></table>
+      <p class="muted" id="timeInfo"></p>
+      <button class="btn" id="csv">기록 CSV 복사</button>
+      <div class="row"><button class="btn" id="bkSave">내 기록 저장하기</button><button class="btn" id="bkLoad">저장한 기록 불러오기</button>
+        <input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+      <button class="btn quiet" id="clear" style="width:100%">내 기록 지우기</button>
+      <p class="muted" id="bkInfo" aria-live="polite">기록은 이 기기에만 있어요. 휴대폰을 바꿀 때는 내 기록을 저장해서 옮겨 주세요(사진은 들어가지 않아요).</p>
+    </div>
+    <div class="card"><h2>처음부터 다시 재기</h2><p class="muted" id="baseInfo"></p><button class="btn" id="resetBase">처음부터 다시 재기</button></div>
+    <!-- 화면 버전(평가 12/18: 시험 중 화면이 달라 보였음). 측정 버전(VERSION)과 따로 — 바꿔도 기록 비교에 영향 없음 -->
+    <p class="muted" id="appVer" style="text-align:center">화면 버전 2026-12-22 (2)</p>
+  </section>
+</main>
+<nav id="tabs" aria-label="메뉴"><a href="#" data-tab=""><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>홈</a><a href="#운동" data-tab="운동"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9.5v.1M15 9.5v.1"/></svg>운동</a><a href="#기록" data-tab="기록"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>기록</a><a href="#설정" data-tab="설정"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>설정</a></nav>
+<script type="module">
+import { progress, toCanvas, flipped, detect, detectVideo, detectHands, loadFace, loadFaceVideo, loadHands } from '../core/engine.js';
+import { spotsOf, handTracker, HC } from '../core/handcheck.js';
+import { overlaySVG } from '../core/overlay.js';
+import { TH, KEYS, shotFromLandmarks, measure, quality, summarize, frontalize, grade, IRIS_MM } from '../core/measure.js';
+import { check, blinking, readFrame, holder, guideOf, steady, lightOf, exprOf, exprDev } from '../core/guide.js';
+import { buildRoutine, ASK, coachPlan } from '../core/program.js';
+import { inSession, setupStep, calmStep, planExercises, CARE, HABITS, GUIDE, EXDB, CORE, blockedBy, playSequence, stepSec, talkSec, afterTalk, SAFETY_NOTE, PHASES } from '../core/exercise.js';
+import { progressOf, nextWorkout, runOf, exState, record, tiredOf, isLog, daysBetween, STAGES, STOPS, DONE_RATIO, RULES } from '../core/progress.js';
+import { figSVG } from '../core/exfig.js';
+import { drawStatic } from '../core/faceview.js';
+import { ACT, featuresOf, canthMM, toMM, meanPts } from '../core/motion.js';
+import { mustWait, afterAim, redoTo, canJudge, notCalm, belowRest, WAIT, BASIC, wantOf, judge, UNSEEN, eyesShut, shutSay, shutEnd } from '../core/livecheck.js';
+import { DEMO_PERSON } from '../core/motionsim.js';
+import { createBeta } from '../core/betaui.js';
+import { trend, SHOTS_PER_SESSION, baselineSessions, BASELINE_DAYS, MUSCLE } from '../core/change.js';
+import { VERSION, mergeFlip, needMore, makeSession, isCurrent, comparable, CONF_TEXT } from '../core/session.js';
+import { makeBackup, parseBackup, restoreBackup, BACKUP_KEYS } from '../core/backup.js';
+import { itemChart } from '../core/chart.js';
+import { reminderICS, scheduleICS } from '../core/remind.js';
+import { schedOf, schedText, isMine, nextMine, WEEK, DAY_NAMES, MAX_DAYS, CAL_WEEKS } from '../core/mydays.js';
+import { helpHTML } from '../core/help.js';
+import { coach } from '../core/coach.js';
+import { gradeLabel, nearSame, dirColor, dirText } from '../core/display.js';
+import { memoryStore, demoSessions, demoLog, PEOPLE, personStore } from '../core/demo.js';
+import { nextMeasure, roundsOf, roundNote, since } from '../core/schedule.js';
+import { journeyOf, titleOf, dotsHTML, journeyHTML, iga } from '../core/journey.js';
+import { adaptOf, startOf, TRAINED } from '../core/adapt.js';
+import { shareSVG, SHARE_COLORS } from '../core/share.js';
+import { PHOTO_KEY, savePhoto, clearPhotos, mountPhotos } from '../core/photos.js';
+import { dayNumber, dayOf, vsPrevious, summaryLine, balanceBar } from '../core/daycard.js';
+document.getElementById('help').innerHTML = helpHTML();
+
+function $(id) { return document.getElementById(id); }
+// 1회 측정 = 가이드 촬영 3장의 가운데 값(core/session.js). 기록은 숫자만 이 기기에 저장한다.
+const SESS_KEY = 'symm.sessions';
+// 기기 현지 시각 'YYYY-MM-DD HH:MM' (toISOString은 UTC라 한국 시간과 날짜가 어긋난다)
+function localTime(d = new Date()) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+// 저장된 값 읽기: 깨졌거나 모양이 다르면 화면이 멈추지 않게 기본값을 쓴다(지우지는 않는다 — 백업으로 되살릴 수 있게)
+// 시연 모드(?demo=1): 예시 기록을 메모리에만 두고 기기 저장소는 건드리지 않는다 (core/demo.js)
+const DEMO_V = new URLSearchParams(location.search).get('demo'), WHO = Object.hasOwn(PEOPLE, DEMO_V || '') ? DEMO_V : null, DEMO = DEMO_V === '1' || DEMO_V === 'coach' || !!WHO, WHO_S = WHO && personStore(WHO);
+const store = WHO ? memoryStore({ [SESS_KEY]: WHO_S.sessions, 'symm.exlog': WHO_S.log, 'symm.ask': WHO_S.ask }) : DEMO ? memoryStore({ [SESS_KEY]: demoSessions(new Date(), DEMO_V), 'symm.exlog': demoLog() }) : localStorage;
+if (DEMO) document.body.insertAdjacentHTML('afterbegin', '<div id="demoBar" style="background:var(--evena-measure);color:var(--evena-text);text-align:center;padding:6px 10px;font-size:13px;font-weight:600">시연 모드 — 화면 예시용 기록이에요(실제 측정 아님, 저장되지 않음)</div>');
+if (WHO) $('demoBar').innerHTML = `<div style="display:flex;gap:8px;justify-content:center;margin:4px 0">${Object.entries(PEOPLE).map(([id, p]) => `<a href="?demo=${id}#운동"${id === WHO ? ' aria-current="page"' : ''} style="padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--evena-text);background:${id === WHO ? 'var(--card)' : 'transparent'};border:1px solid var(--evena-text)">${p.name}</a>`).join('')}</div>${PEOPLE[WHO].who}<br><span style="font-weight:400">지어낸 예시예요. 실제 사람이 아니고 저장되지 않아요.</span>`;
+function loadJSON(key, fallback, valid = () => true) {
+  try { const v = JSON.parse(store.getItem(key)); return v != null && valid(v) ? v : fallback; }
+  catch { console.warn('저장 값을 읽지 못함:', key); return fallback; }
+}
+const isSession = s => s && typeof s.date === 'string' && s.values && KEYS.every(k => Number.isFinite(s.values[k]));
+// allSess = 저장된 전부(올린 사진·예전 측정 방법 포함), sessions = 변화 비교에 쓰는 것만, latest() = 결과로 보여 줄 가장 최근 것
+let allSess = loadJSON(SESS_KEY, [], Array.isArray).filter(isSession).map(s => (DEMO ? { ...s, ver: VERSION } : s)), sessions = comparable(allSess), shots = [];
+const latest = () => allSess.filter(isCurrent).slice(-1)[0];
+const shotGoal = () => Math.max(SHOTS_PER_SESSION, shots.length + (needMore(shots) ? 1 : 0)); // 3장, 서로 다르면 한 장씩 더
+function addShot(values, gap, f) {
+  shots.push({ values, gap, ...(f ? { cond: { size: f.size, pitch: f.pitch, yaw: f.yaw, roll: f.roll, luma: f.luma, lumaSide: f.lumaSide } } : {}) });
+  if (needMore(shots)) return renderTrend();
+  saveSession(shots, 'camera'); shots = [];
+}
+function saveSession(list, src) {
+  allSess.push(makeSession(list, localTime().slice(0, 10), src)); sessions = comparable(allSess);
+  store.setItem(SESS_KEY, JSON.stringify(allSess)); renderTrend(); showInstall(); toResult(src === 'upload');
+}
+
+// 홈 화면에 추가 안내 (첫 측정을 마친 뒤, 이미 앱으로 열었거나 닫았으면 안 보임)
+// 안드로이드 크롬: 설치 버튼(브라우저가 허락할 때만). 아이폰 사파리: 공유 메뉴 안내. 그 밖: 브라우저 메뉴 안내.
+const INSTALL_KEY = 'symm.installClosed';
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstall(); });
+function showInstall() {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone || store.getItem(INSTALL_KEY) || !sessions.length) { $('installCard').hidden = true; return; }
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('installBtn').hidden = !installEvt;
+  $('installText').textContent = installEvt ? '설치 없이 아이콘만 생겨요. 인터넷이 없어도 열려요.'
+    : ios ? '사파리 아래쪽 공유 버튼(네모에 위 화살표)을 누르고 "홈 화면에 추가"를 고르세요.'
+    : '브라우저 메뉴(⋮)에서 "홈 화면에 추가" 또는 "앱 설치"를 고르세요.';
+  $('installCard').hidden = false;
+}
+// 결과 요약(어디가 비대칭인지) + "내 맞춤 운동 보기" 버튼. 운동은 따로 보는 화면(#운동)으로 (core/exercise.js)
+function renderCoach() {
+  const last = latest();
+  $('coachCard').hidden = !last; $('sampleCard').hidden = !!last;
+  if (!last) return;
+  const c = coachPlan(last.values, answers);
+  $('coachBody').innerHTML = `<p class="coachLead">${c.focus.length ? `차이가 보이는 곳: <b>${c.focus.map(f => esc(f.name)).join(', ')}</b>` : '6가지 모두 고른 편이에요.'}</p><button class="btn" id="resOpen">최근 결과 보기</button>`;
+  $('resOpen').onclick = () => { location.hash = '결과'; };
+  route();
+}
+// 홈 맨 위 '오늘의 운동': 다시 온 사람이 바로 시작하게(평가 12/21: 운동이 본체인데 입구가 측정 뒤에 숨어 있음)
+const jour = () => journeyOf({ sessions: curS(), log: exlog, today: today() });
+function renderHome() {
+  const j = jour(), T = j && titleOf(j), jb = $('jourHome'); $('homeTitle').innerHTML = T ? `${esc(T.a)}<br>${esc(T.b)}` : '내 얼굴,<br>어느 쪽이 다를까?'; $('homeSub').hidden = !T?.sub; $('homeSub').textContent = T?.sub || ''; jb.hidden = !j;
+  if (j) { jb.innerHTML = `<h2>${j.past ? '지난 2주' : '나의 2주'}</h2>${dotsHTML(j)}<button class="btn${j.phase === 'review' ? ' pri' : ''}" id="jourGo" style="margin-top:var(--evena-space-4)">${j.last ? '처음과 지금 비교하기' : '내 기록 보기'}</button>`; $('jourGo').onclick = () => { location.hash = '기록'; }; j.phase === 'review' ? $('todayCard').before(jb) : $('goShoot').after(jb); } // 확인을 마친 주에는 비교가 먼저
+  const has = !!latest(); $('homeHero').hidden = has;
+  const box = $('todayCard'), go = $('goShoot'); box.hidden = !has; $('homeLead').hidden = has;
+  if (!has) { go.className = 'btn pri big'; go.textContent = '분석 시작하기'; return; }
+  const p = planNow(answers.short !== false), pr = prog(), nm = nextMeasure(sessions, new Date(), pr.epoch), due = !!nm?.due, stop = !!p.stopped, rest = pr.rest && !pr.doneToday;
+  const off = !stop && !rest && !pr.doneToday && !isMine(mySched(), today()); // 내 일정에 없는 날: 쉬어도 된다고 하되 해도 된다
+  const strong = j?.phase !== 'review' && !due && !stop && !rest && !off && !pr.doneToday;
+  box.innerHTML = `<h2>${stop ? '운동을 멈춰 주세요' : pr.doneToday ? '오늘 운동을 마쳤어요' : rest ? '오늘은 쉬는 날이에요' : off ? '오늘은 쉬어도 돼요' : '오늘의 운동'}</h2>`
+    + `<p class="muted">${stop ? '안전 확인에서 체크한 내용을 다시 봐 주세요.' : esc(stageLine(pr)) + (pr.doneToday || rest || off ? `<br>다음 운동은 ${esc(dateWord(nextDay()))}이에요.${off ? ' 오늘 해도 횟수에 들어가요.' : ''}` : `<br>${p.items.length}가지, 약 ${planMins(p)}분${due ? '. 오늘은 얼굴을 재는 날이라 먼저 재면 좋아요.' : ''}`)}</p>`
+    + (stop || rest || off || pr.doneToday ? '' : `<div class="thumbs">${p.items.map(e => thumb(e)).join('')}</div>`)
+    + `<button class="btn ${strong ? 'pri ' : ''}big" id="todayGo">${stop ? '안전 확인 보기' : pr.doneToday || rest ? '운동 보기' : off ? '오늘 운동하기' : '바로 운동 시작하기'}</button>`;
+  // 누른 그 자리에서 시작한다(아이폰은 누른 순간이 아니면 소리를 막는다). 안전 확인을 안 했으면 거기서 멈춘다
+  $('todayGo').onclick = () => { if (stop || rest || pr.doneToday) return void (location.hash = '운동'); history.pushState(null, '', '#운동'); renderEx(); $('exBody').querySelector('[data-play=all]')?.click(); };
+  go.className = due && !stop ? 'btn pri big' : 'btn big'; go.textContent = due ? '오늘 얼굴 재기' : '얼굴 다시 재기';
+}
+// 화면 이동: (없음) = 검사, #결과 = 결과·분석, #운동 = 운동
+const here = () => decodeURIComponent(location.hash).slice(1);
+let viewNow = '';
+function showView(name) {
+  name ||= '';
+  for (const [n, id] of [['', 'homeView'], ['촬영', 'shootView'], ['결과', 'resView'], ['운동', 'exView'], ['기록', 'recView'], ['설정', 'setView']]) $(id).hidden = n !== name;
+  if (!name) renderHome(); if (name !== '운동') gate = null;
+  $('tabs').hidden = !['', '운동', '기록', '설정'].includes(name); $('tabs').querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.dataset.tab === name));
+  if (name !== '촬영' && (running || $('vid').srcObject)) stopShoot(); // 사진과 사진 사이에 나가도 카메라를 끈다
+  if (name === '설정') { renderLog(); showBase(); }
+  if (name === '기록') { const j = jour(); $('jourCard').hidden = !j; if (j) $('jourCard').innerHTML = journeyHTML(j, { from: STAGES[0].name, now: STAGES[prog().stage - 1].name }); if (!DEMO) mountPhotos($('recPh'), { store }); $('recGo').className = nextMeasure(sessions, new Date(), prog().epoch)?.due || !j ? 'btn pri big' : 'btn big'; $('recGo').textContent = j ? '얼굴 다시 재기' : '분석 시작하기'; }
+  document.body.classList.add('viewMode');
+  if (viewNow !== name) scrollTo(0, 0); viewNow = name;
+}
+function route() {
+  const h = here(), auto = new URLSearchParams(location.search).get('auto') === '1';
+  if (h === '결과' && latest()) renderRes(); else if (h === '운동') renderEx();
+  else if (['촬영', '기록', '설정'].includes(h)) showView(h); else showView(auto && !h ? '촬영' : '');
+}
+// 카메라를 끄고 촬영 화면을 처음 상태로
+function stopShoot() {
+  running = false; const v = $('vid');
+  if (v.srcObject) { v.srcObject.getTracks().forEach(t => t.stop()); v.srcObject = null; v.hidden = true; src = null; octx.clearRect(0, 0, ov.width, ov.height); }
+  $('start').hidden = false; $('start').disabled = false; $('start').textContent = '카메라 켜기'; $('again').hidden = true; $('dir').textContent = $('count').textContent = ''; $('hint').textContent = '준비되면 카메라를 켜주세요'; $('hint').className = 'hint'; $('prog3').textContent = ''; stage('ready');
+}
+// 촬영 단계마다 제목과 한 줄 설명. 찍는 동안에는 사진 올리기를 감춘다
+function stage(s, why = '') {
+  const n = shots.length + 1, [h, p] = {
+    ready: ['찍기 전에 준비해요', "사진은 휴대폰 밖으로 나가지 않아요. 카메라 사용을 묻는 창이 뜨면 '허용'을 눌러 주세요."],
+    load: ['카메라를 켜고 있어요', '조금만 기다려 주세요.'],
+    shoot: [`${n}번째 사진을 찍을게요`, '테두리 안에 얼굴을 맞추면 저절로 찍혀요. 눈썹이 보이게 머리를 넘겨주세요.'],
+    check: [`${n}번째 사진을 확인하고 있어요`, '잠깐이면 돼요.'],
+    next: ['잘 찍혔어요', '자세를 새로 잡고 찍은 사진끼리 비교해요. 준비되면 다음 장을 찍어 주세요.'],
+    retry: ['한 번 더 찍을게요', '고개가 돌아가면 좌우를 바르게 잴 수 없어요.'],
+    done: ['3장을 모두 찍었어요', '곧 결과를 보여드려요.'],
+    up: ['올린 사진을 확인하고 있어요', '사진은 기기 밖으로 나가지 않아요.'],
+    upDone: ['사진 3장을 모두 확인했어요', '곧 결과를 보여드려요.'],
+    fail: ['카메라를 켜지 못했어요', why],
+  }[s];
+  const keep = s === 'ready' && !DEMO && store.getItem(PHOTO_KEY) === '1' ? '잰 뒤 사진 한 장을 이 휴대폰에만 남겨요. 사진은 기기 밖으로 나가지 않아요.' : p;
+  $('title').textContent = h; $('sub').textContent = keep; $('shootView').classList.toggle('live', !['ready', 'fail', 'up'].includes(s)); $('shootView').classList.toggle('prep', s === 'ready' || s === 'fail'); $('shootView').classList.toggle('failed', s === 'fail'); if (s === 'fail') $('upBox').open = true;
+  if (s !== 'fail') { $('start').classList.add('pri'); $('upload').classList.remove('pri'); } // 실패했을 때만 사진 올리기를 강조한다
+}
+let fresh = false; // 방금 검사를 마치고 온 결과인지
+let resLuma, photoAt = 0, saving = null; // 전후 사진: 이번 결과의 사진은 한 번만 남긴다
+const keepPhoto = () => (saving = photoAt ? Promise.resolve() : savePhoto(resFace, resLuma).then(at => { photoAt = at; }));
+// 3장을 다 찍으면: 완료 안내를 잠깐 보여 준 뒤 카메라를 끄고 결과 화면으로
+function toResult(up) {
+  fresh = true; resFace = lastFace; resLuma = lastShot?.frame?.luma; photoAt = 0;
+  if (!up && !DEMO && store.getItem(PHOTO_KEY) === '1') keepPhoto().catch(e => console.warn('사진을 남기지 못함', e)); // 남기기로 한 사람만
+  stage(up ? 'upDone' : 'done'); $('hint').textContent = '사진 3장을 비교하고 있어요'; $('hint').className = 'hint';
+  setTimeout(() => {
+    stopShoot();
+    location.hash = '결과';
+  }, 1400);
+}
+// 원본과 좌우 반전으로 잰 차이(gap)보다 작으면 방향을 말하지 않는다 (2026-12-16 전달 조건). gap이 없는 예전 기록은 0으로 본다
+const noDir = (s, k) => Math.abs(s.values[k]) <= (s.gap?.[k] ?? 0);
+$('homeHero').innerHTML = figSVG({ guide: true }) + '<span>눈 높이</span><span>입꼬리 높이</span><span>턱끝</span>'; $('prep').innerHTML = figSVG({});
+// 첫 화면의 결과 예시 (실제 측정 아님)
+$('sampleBody').innerHTML = [['eye', 0.2], ['lip', 1.9], ['chin', -2.2]].map(([k, v]) => `<div class="bal"><div class="fTop"><span>${TH[k].n}</span><b style="color:${dirColor(k, v)}">${dirText(k, v)}</b></div>${balanceBar(k, v, null, { now: dirColor(k, v) })}</div>`).join('');
+// 결과·분석 화면: 가장 차이 나는 곳 → 6가지 균형 → 움직임 분석 → 운동 시작
+const FIG_AT = { eye: 'eye', brow: 'brow', lip: 'mouthCorner', tilt: 'mouthCorner', nose: 'nose', chin: 'chin' };
+function renderRes() {
+  const last = latest(), up = last.src === 'upload', c = coachPlan(last.values, answers), gw = { warn: '살짝 보임', bad: '눈에 띔' };
+  const plan = planNow(answers.short !== false), pr = prog(), cs = curS(), rs = roundsOf(cs), full = rs.filter(r => r.full), lastR = rs.find(r => r.days.some(s => s.date === last.date));
+  // 변화는 측정 주(0·2·4·8·12주)의 3일 평균끼리만 비교한다(12/21)
+  const vp = !up && lastR?.week && lastR.full ? vsPrevious([full[0], lastR], cs) : null, D = dayOf(dSess(), last), face = resFace;
+  // 모두 고른 편이어도 가장 큰 차이 한 곳은 보여 준다
+  const top = KEYS.filter(k => !nearSame(k, last.values[k])).sort((a, b) => Math.abs(last.values[b]) / TH[b].t - Math.abs(last.values[a]) / TH[a].t)[0];
+  const marks = (c.focus.length ? KEYS.filter(k => grade(k, Math.abs(last.values[k])) !== 'good') : top ? [top] : []).map(k => ({ key: k, text: gradeLabel(k, Math.abs(last.values[k])).word.replace('좋음', '조금') }));
+  $('resBody').innerHTML =
+    `<header class="resHero one"><div><p class="eyebrow">${up ? '올린 사진 · 참고용' : `${fresh ? '방금 잰 결과' : (n => n > 0 ? `${n}일 전에 잰 결과` : '오늘 잰 결과')(daysBetween(String(last.date).slice(0, 10), today()))}`}</p><h1>${c.focus.length ? `${esc(c.focus[0].name.replace(/ (차이|치우침)$/, ''))}에 차이가 보여요` : '6가지 모두 고른 편이에요'}</h1><p class="muted">사람 얼굴은 누구나 좌우가 조금씩 달라요.</p>`
+    + `<p class="muted">${vp ? `<b style="color:var(--ink)">처음과 ${lastR.week}주차를 비교하면 ${esc(summaryLine(vp)).replace(/(\d)개/g, '$1가지')}</b><br>측정 오차를 아직 확인하는 중이라 참고로 봐 주세요.` : up ? '' : esc(roundNote(cs))}<br>${esc(CONF_TEXT[last.confidence] || '')}</p></div></header>`
+    + (face ? `<figure class="resFace"><canvas class="faceCv" id="resFace" width="720" height="900" role="img" aria-label="방금 찍은 내 얼굴 위에 차이를 선으로 표시한 사진"></canvas><figcaption>${c.focus.length ? '<b>분홍 선</b>이 차이가 보이는 곳이에요. ' : marks.length ? `가장 큰 차이는 <b>${esc(TH[marks[0].key].n)}</b>${/침$/.test(TH[marks[0].key].n) ? '이에요' : '예요'}. 고른 범위 안이에요. ` : ''}금색 점선은 가운데선과 기준선, 사진은 거울에 비친 모습이에요.</figcaption></figure>`
+      : `<figure class="mapFig">${figSVG({ guide: true, marks: KEYS.filter(k => !nearSame(k, last.values[k]) && !noDir(last, k)).map(k => ({ key: k, side: last.values[k] > 0 ? 'L' : 'R', c: dirColor(k, last.values[k]), big: grade(k, Math.abs(last.values[k])) !== 'good' })) })}<div class="mapKey"><span><i style="background:var(--evena-accent)"></i>왼쪽이 높거나 치우침</span><span><i style="background:var(--evena-primary)"></i>오른쪽</span></div><figcaption>점은 차이가 있는 자리예요. 큰 점일수록 차이가 잘 보여요. 그림은 예시 얼굴이에요.</figcaption></figure>`)
+    + (c.focus.length ? `<div class="panel"><h2>차이가 보이는 곳</h2>${c.focus.map(f => `<div class="fRow"><div class="fTop"><b>${esc(f.name)}</b><span class="pill ${f.grade}">${gw[f.grade]}</span></div><p>${noDir(last, f.key) ? '이번에는 방향을 알 수 없어요' : esc(f.found)}</p></div>`).join('')}</div>` : '')
+    + `<div class="panel"><h2>얼굴 균형 6가지</h2><div class="balHead"><span>내 왼쪽</span><span>가운데</span><span>내 오른쪽</span></div>`
+    + KEYS.map(k => { const v = last.values[k], g = gradeLabel(k, Math.abs(v)); return `<div class="bal"><div class="fTop"><span>${TH[k].n}</span>${noDir(last, k) && !nearSame(k, v) ? `<b class="na">이번에는 방향을 알 수 없어요</b></div>${balanceBar(k, 0, null, { unknown: true })}` :`<b style="color:${dirColor(k, v)}">${dirText(k, v)}</b></div>${balanceBar(k, v, vp ? full[0].values[k] : null, { now: dirColor(k, v) })}`}</div>`; }).join('')
+    + `<details><summary>그래프 보는 법</summary><ul class="muted barKey"><li>점이 가운데에 가까울수록 고른 거예요. '조금'은 고른 범위 안의 작은 차이예요.</li><li>가운데에서 작은 눈금까지의 절반 안쪽은 '조금', 그 바깥은 '살짝 보임', 눈금에 닿거나 넘으면 '눈에 띔'이에요(앱이 정한 기준).</li>${vp ? '<li>큰 빈 동그라미는 처음 3일의 평균, 채운 점은 이번이에요.</li>' : ''}<li>점선만 있는 줄은 이번 사진으로 방향을 정하지 못한 항목이에요.</li></ul></details><p class="muted">각도와 조명에 따라 달라질 수 있어요. 이 결과는 의료 진단이 아니에요.</p></div>`
+    + (plan.stopped ? '' : `<div class="panel"><h2>이 결과로 고른 운동</h2><div class="pickEx">${plan.items.map(e => `<div>${thumb(e)}<span><b>${esc(e.title)}</b><small>${esc(e.reason)}</small></span></div>`).join('')}</div></div>`)
+    + (up || DEMO ? '' : '<div class="panel" id="phBox" hidden></div>')
+    // 움직임 검사(베타)는 완성될 때까지 숨긴다(12/22 사장님). 주소에 beta나 mtsim이 있을 때, 휴대폰 시험 주소일 때만 보인다
+    + (!SHOW_MT ? '' : '<details class="panel" id="mvPanel"><summary><b>더 해 보기: 움직임 검사 (베타)</b> <span class="muted">약 3분</span></summary><p class="muted">천천히 움직이면서 양쪽을 비교해요. 동작마다 3번씩 해요. 아직 확인 중인 검사라 위 결과와 합치지 않고, 잘 못 잴 때도 있어요.</p><button class="btn" id="resMt">움직임 검사 시작</button></details>')
+    + `<div class="cta"><button class="btn pri big" id="resGo">${plan.stopped ? '운동을 멈춰 주세요' : pr.rest && !pr.doneToday ? '오늘은 쉬는 날 <span>운동 보기</span>' : `오늘의 운동 시작하기 <span>${plan.items.length}가지 · 약 ${planMins(plan)}분</span>`}</button></div>`;
+  $('resGo').onclick = () => { location.hash = '운동'; };
+  if ($('resMt')) $('resMt').onclick = () => beta.open({ who: PILOT });
+  if (face) drawStatic($('resFace'), face, marks);
+  if ($('phBox')) { const box = $('phBox'); Promise.resolve(saving).catch(() => {}).then(() => box.isConnected && mountPhotos(box, { store, take: face && fresh && !photoAt ? keepPhoto : null })); }
+  showView('결과');
+}
+// 운동 시간: 카드마다 보이는 '약 n분'의 합으로 맞춘다(재평가 12/18: 6분 vs 항목 합 7분)
+const exMins = e => Math.max(1, Math.round(e.sec / 60)), planMins = p => p.items.reduce((a, e) => a + exMins(e), 0);
+// 운동 단계(core/progress.js): 완료 횟수·날짜·느낌으로만. 측정값으로는 바뀌지 않는다
+const LOG_EX = 'symm.exlog';
+let exlog = loadJSON(LOG_EX, [], isLog);
+const prog = (d = today()) => progressOf(exlog, exfb, d);
+const curS = () => since(sessions, prog().epoch), dSess = () => (curS().length ? curS() : sessions); // 다시 시작했으면 그 뒤의 측정만
+// 운동은 처음 결과(서로 다른 날 3번을 재면 그 평균)로 고르고, 2주마다 확인해서 오차를 넘게 달라진 곳만 새 값으로 바꾼다(core/adapt.js)
+const pickBase = () => startOf(curS()) || { values: latest().values, sure: {} }, changeNow = () => adaptOf(curS(), exlog), pickVals = () => changeNow()?.values || pickBase().values;
+function planNow(short, d = today(), more = {}) {
+  const p = prog(d);
+  return planExercises(pickVals(), { ...answers, ...more, short, tired: tiredOf(exfb, d, Object.keys(CORE)), first: pickBase().values, sure: (changeNow() || pickBase()).sure, change: changeNow(), prog: p, turn: exlog.filter(x => x.d < d).length, state: id => exState(id, exlog, exfb, d, p.stage === 4 ? p.start : d) });
+}
+const mySched = () => schedOf(answers.sched), nextDay = () => nextMine(mySched(), today(), d => prog(d).rest) || nextWorkout(exlog, exfb, today());
+const dateWord = d => { const n = daysBetween(today(), d), x = new Date(d + 'T00:00:00'); return n === 1 ? '내일' : `${x.getMonth() + 1}월 ${x.getDate()}일(${'일월화수목금토'[x.getDay()]})`; };
+const stageLine = p => { const s = STAGES[p.stage - 1]; return p.stage === 4 ? `${s.name} 단계 · ${s.freq}` : `${s.name} 단계 · 완료 ${p.count}/${RULES[p.stage - 1].need}번`; };
+// 다음 단계까지 남은 것
+function stageNext(p) {
+  if (p.eased) return `오래 쉬어서 ${STAGES[p.work - 1].name} 단계로 가볍게 다시 해요. ${p.ret}번 괜찮게 하면 하던 단계로 돌아가요.`;
+  if (!p.left) return '핵심 운동 3가지를 하루 이상 띄워서 해요.';
+  const { times, days, why } = p.left, nx = STAGES[p.stage].name, need = [times ? `${times}번 더 완료` : '', days ? `${days}일 더 지나기` : ''].filter(Boolean);
+  if (need.length) return `${nx} 단계까지: ${need.join(', ')}`;
+  return why === 'pain' ? `불편했던 운동이 있어서 ${nx} 단계로 아직 올리지 않아요.` : why === 'hard' ? `최근에 힘들었던 운동이 있어서 ${nx} 단계로 아직 올리지 않아요.` : `다음 운동부터 ${nx} 단계예요.`;
+}
+// 전체 운동이 왜 몇 가지인지 한 줄로(12/24). 개수는 지금 목록에서 센다(아파서 빠진 운동이 있을 수 있다)
+function amountLine(p) {
+  const a = p.amount, core = p.items.filter(e => e.core).length, n = `핵심 ${core}가지, 보조 ${p.items.length - core}가지`;
+  if (!a) return `전체: ${n}를 정해진 횟수만큼 해요`;
+  const from = [a.spots && `차이가 보이는 곳 ${a.spots}`, a.chosen && `고른 고민·습관 ${a.chosen}`].filter(Boolean).join(', ');
+  return `전체: 챙길 곳이 ${from ? `${a.spots + a.chosen}곳(${from})이라` : '적어서'} ${n}예요.${a.tired ? ' 요즘 힘든 날이 있어서 보조 1가지를 뺐어요.' : ''}`;
+}
+// 얼굴 사진은 메모리에만: 화면을 닫거나 새로 고치면 사라진다(저장·전송 없음)
+let lastFace = null, resFace = null;
+// 운동 화면: 결과에 맞춘 운동. 단계마다 그림 + 짧은 말, "같이 하기"로 소리·숫자 세기 (core/exercise.js, core/exfig.js)
+const thumb = (e, badge = '') => `<span class="exThumb" aria-hidden="true">${figSVG((e.loop.find(s => s.hold) || e.loop[0]).fig)}${badge}</span>`;
+const SAFE_V = 4; // 안전 질문이 늘면 올린다: 이미 확인한 사람에게도 한 번 더 묻는다(12/22 목·어깨·피부, 입안·눈, 치료 중 추가)
+let exPlan = null, askOpen = false, fitOpen = false, libOpen = false, myDraft = null, mySaid = '', gate = null; // gate = 안전 확인을 마치면 시작할 운동들(처음 한 번, 8주 넘게 쉬었을 때 다시)
+// 확인 때 달라진 결과로 운동이 어떻게 바뀌었는지. 원인은 말하지 않는다
+function changeBox(p, ch) {
+  const nm = s => Object.keys(ch.state).filter(k => ch.state[k] === s).map(k => TH[k].n).join(', '), up = nm('closer'), down = nm('farther'), flip = nm('flipped'), sw = p.swap || { in: [], out: [] };
+  const saw = up || down || flip ? [up && `${iga(up)} 줄어 보여요.`, down && `${iga(down)} 커 보여요. 나빠졌다는 뜻은 아니에요. 조명, 고개 각도, 붓기로도 달라져요. 그곳은 양쪽을 똑같이 하고, 다음에는 처음과 같은 곳에서 같은 시간에 재 보세요.`, flip && `${flip}: 치우친 쪽이 바뀌어 보여요. 다음 확인까지 양쪽을 똑같이 해요.`].filter(Boolean).join(' ')
+    : ch.trained < TRAINED ? '달라진 곳이 없었어요. 아직 운동한 날이 적어서 하던 운동을 그대로 이어가요.' : !sw.in.length ? '달라진 곳이 없었어요. 하던 운동을 그대로 이어가요.' : '달라진 곳이 없었어요. 잘 맞는 운동은 이어가고 하나만 새 동작으로 바꿔요.';
+  return `<div class="panel" id="chgBox"><h2>${ch.week}주차 결과로 다시 골랐어요</h2><p>${esc(saw)}</p>${sw.in.length ? `<p><b>새로 하는 핵심</b> ${esc(sw.in.join(', '))}</p>` : ''}${sw.out.length ? `<p class="muted">쉬는 핵심 ${esc(sw.out.join(', '))}</p>` : ''}<p class="muted">측정 오차를 아직 확인하는 중이라 참고로 봐 주세요.</p></div>`;
+}
+function renderEx() {
+  const last = latest();
+  if (!last) { // 재기 전에도 운동 탭이 무엇을 하는 곳인지 알 수 있게
+    $('exBody').innerHTML = '<h1>운동</h1><div class="panel"><p class="lead" style="margin:0">얼굴을 먼저 재면 결과에 맞는 운동을 골라 드려요.</p></div><button class="btn pri big" id="exFirst">분석 시작하기</button>';
+    $('exFirst').onclick = () => { location.hash = '촬영'; }; $('exBack').hidden = true; return showView('운동');
+  }
+  $('exBack').hidden = false;
+  const short = answers.short !== false, pr = prog();
+  const p = exPlan = planNow(short), alt = planNow(!short), co = coachPlan(pickVals(), answers), ch = changeNow(), mins = x => x.items ? planMins(x) : exMins(x);
+  const resting = pr.rest && !pr.doneToday && !p.stopped, stop = STOPS.find(s => s.id === p.stopped), unsafe = !answers.safeAt || answers.safeV !== SAFE_V || (pr.epoch && answers.safeAt < pr.epoch), D = Math.max(1, dayNumber(dSess()));
+  // 카드마다 결과와 이어진 이유를 한 줄로(재평가 12/18: 왜 이 운동이 1번인지 모름)
+  const card = (e, i) => `<details class="exCard" data-ex="${e.id}"><summary class="exHead">${thumb(e, `<i class="exNo${doneToday(e.id) ? ' done' : ''}" style="font-style:normal">${doneToday(e.id) ? '✓' : i + 1}</i>`)}<span class="exName"><b>${esc(e.title)}</b><small>${e.core ? '핵심' : '보조'} · ${esc(e.dose)} · 약 ${mins(e)}분</small><small class="exWhy${e.linked ? ' on' : ''}">${e.from === 'focus' ? `${ch ? `${ch.week}주차` : '처음 잰'} 결과: ` : ''}${esc(e.reason)}</small></span><i class="chev" aria-hidden="true"></i></summary>`
+    + `<p class="exWhen"><b>이럴 때 해요</b> ${esc(e.when)}</p>${e.rest.length ? `<p class="exWhen"><b>이럴 땐 쉬어요</b> ${esc(e.rest.join(', '))}</p>` : ''}<p class="exGoal">${esc(e.goal)}</p><p class="exDose">${esc(e.dose)}${e.per ? `<br><span class="muted">${esc(e.per)}</span>` : ''}</p>`
+    + `<button class="btn pri" data-play="${i}">▶ 이 운동만 하기</button>`
+    + `<div class="strip">${[...e.prep, ...e.loop].map((s, j) => `<div class="stepBox"><div class="stepNo">${j + 1}</div>${figSVG(s.fig)}<p>${esc(s.say)}</p></div>`).join('')}</div>`
+    + `<p class="exFeel">✓ 잘하고 있다는 신호: ${esc(e.feel)}</p>`
+    + (e.mistakes?.length ? `<div class="mist">${e.mistakes.map(([no, yes]) => `<div><span class="no">✕ ${esc(no)}</span><span class="yes">→ ${esc(yes)}</span></div>`).join('')}</div>` : '')
+    + (e.note ? `<p class="exLvNow">${esc(e.note)}</p>` : '')
+    // 느낌 묻기는 그 운동을 한 뒤에만(평가 12/18: 하기 전에 보이면 헷갈림)
+    + (!triedToday(e.id) ? '</details>' : `<div class="fbRow"><span class="muted">해 보니 어땠나요?</span>${FEEL.map(([v, t]) => `<button class="fbBtn${(f => f && f.v === v && f.at === today() ? ' on' : '')(exfb[e.id]?.[exfb[e.id].length - 1])}" data-fb="${e.id}:${v}">${t}</button>`).join('')}</div></details>`);
+  // 나에게 맞추기: 신경 쓰이는 곳과 습관을 2개까지. 건너뛰어도 결과로 고른 운동이 나온다
+  const care = answers.care || [], myHabit = [].concat(answers.habit || (answers.clench ? 'clench' : [])), nameOf = (list, ids) => ids.map(id => list.find(x => x.id === id)?.text).filter(Boolean), fitted = [...nameOf(CARE, care), ...nameOf(HABITS, myHabit)];
+  const pick = (k, id, text, on) => `<button class="pickBtn${on ? ' on' : ''}" aria-pressed="${on}" data-fit="${k}:${id}">${esc(text)}</button>`;
+  const fit = stop || resting || gate?.one || gate?.solo ? '' : !answers.fitAt || fitOpen
+    ? `<div class="panel" id="fitBox"><h2>나에게 맞추기</h2><p class="fitQ">신경 쓰이는 곳은 어디예요? <span class="muted">2개까지</span></p><div class="picks">${CARE.map(c => pick('care', c.id, c.text, care.includes(c.id))).join('')}</div><p class="fitQ">자주 하는 습관은요? <span class="muted">2개까지</span></p><div class="picks">${HABITS.map(h => pick('habit', h.id, h.text, myHabit.includes(h.id))).join('')}</div><p class="muted">먼저 누른 것을 더 챙겨요.</p>${gate ? '<p class="muted">고르지 않고 넘어가도 돼요.</p>' : `<button class="btn" id="fitOk">${fitted.length ? '이대로 맞추기' : '건너뛰기'}</button>`}</div>`
+    : `<button class="fitLine" id="fitEdit"><span><b>내 맞춤</b> ${fitted.length ? esc(fitted.join(' · ')) : '얼굴 결과로만 골랐어요'}</span><span class="go">바꾸기</span></button>`;
+  // 내 일정: 운동할 요일과 시간. 정하지 않아도 된다
+  const sch = mySched(), my = stop || gate ? '' : myDraft
+    ? `<div class="panel" id="myBox"><h2>내 일정</h2><p class="fitQ">운동할 요일 <span class="muted">일주일에 ${MAX_DAYS}일까지</span></p><div class="picks myDays">${WEEK.map(d => `<button class="pickBtn${myDraft.days.includes(d) ? ' on' : ''}" aria-pressed="${myDraft.days.includes(d)}" aria-label="${DAY_NAMES[d]}요일" data-day="${d}">${DAY_NAMES[d]}</button>`).join('')}</div><p class="fitQ"><label for="myTime">시간</label></p><input type="time" id="myTime" value="${esc(myDraft.time)}"><p class="muted">못 한 날은 넘어가도 돼요. 다른 날에 해도 횟수에 들어가요. 날이 적으면 단계는 천천히 올라가요.</p><button class="btn" id="myOk"${myDraft.days.length ? '' : ' disabled'}>${myDraft.days.length ? '이대로 정하기' : '요일을 골라 주세요'}</button>${sch ? '<button class="btn quiet" id="myOff">요일 정하지 않기</button>' : ''}</div>`
+    : `<button class="fitLine" id="myEdit"><span><b>내 일정</b> ${sch ? esc(schedText(sch)) : '운동할 요일과 시간을 정해요'}</span><span class="go">${sch ? '바꾸기' : '정하기'}</span></button>${sch && !DEMO ? `<button class="btn" id="myCal">캘린더에 알림 넣기</button><p class="muted" id="myInfo" aria-live="polite">${esc(mySaid || (sch.cal ? `${+sch.cal.slice(5, 7)}월 ${+sch.cal.slice(8)}일에 캘린더 파일을 받았어요. ${CAL_WEEKS}주가 지나면 다시 넣어 주세요.` : `운동 ${CAL_WEEKS}주 치와 얼굴 재는 날을 넣어요. 알림은 휴대폰 캘린더가 보내요.`))}</p>` : ''}`;
+  const opened = [...$('exBody').querySelectorAll('details.exCard')].filter(d => d.open).map(d => d.dataset.ex);
+  $('exBody').innerHTML =
+    `<header class="exHero"><p class="eyebrow">D${D} · ${esc(stageLine(pr))}</p><h1>${stop ? '운동을 멈춰 주세요' : resting ? '오늘은 쉬는 날이에요' : '오늘의 얼굴 운동'}</h1>${stop || resting ? '' : `<div class="exStat"><span><b>${mins(p)}</b>분</span><span><b>${p.items.length}</b>가지</span></div>`}`
+    + (stop ? '' : `<p class="stNote">${esc(resting ? `다음 운동은 ${dateWord(nextDay())}이에요. 밀린 운동을 몰아서 하지 않아도 돼요.` : stageNext(pr))}</p>`)
+    + (stop || resting ? '' : `<div class="seg" role="group" aria-label="운동 길이">${[[true, '짧게'], [false, '전체']].map(([s, n]) => `<button class="${short === s ? 'on' : ''}" aria-pressed="${short === s}" data-short="${s ? 1 : 0}">${n} ${mins(short === s ? p : alt)}분</button>`).join('')}</div><p class="segNote">${short ? '짧게: 핵심 2가지를 1세트씩, 나에게 맞춘 보조 2가지까지. 이것도 완료 1번이에요' : esc(amountLine(p))}</p>`) + '</header>'
+    + (stop ? `<div class="stopBox" role="alert"><h2>${esc(stop.title)}</h2><p>${esc(stop.body)}</p>${stop.call ? '<a class="btn pri big" href="tel:119">119에 전화하기</a>' : ''}</div>` : '')
+    + (pr.restart && !stop ? '<div class="panel"><h2>처음부터 다시 시작해요</h2><p>8주 넘게 쉬어서 배우기 단계부터 해요. 아래 안전 확인을 다시 읽고, 얼굴도 새로 재 주세요.</p><button class="btn" id="exRemeasure">얼굴 다시 재기</button></div>' : '')
+    + (gate ? fit : '') // 처음 시작할 때 맞춤 질문을 먼저 묻는다(홈에서 바로 시작해도 건너뛰지 않게)
+    + `<details class="ask"${pr.restart || stop || askOpen || gate ? ' open' : ''}><summary><b>시작 전 안전 확인</b> <span class="muted">해당하면 체크</span></summary>${[...ASK.filter(a => a.id !== 'clench'), ...STOPS].map(a => `<label><input type="checkbox" data-ask="${a.id}" ${answers[a.id] ? 'checked' : ''}>${esc(a.text)}</label>`).join('')}${gate && !stop ? '<p class="muted">해당하는 것이 없으면 체크하지 않고 시작해도 돼요.</p><button class="btn pri big" id="safeOk">모두 읽었어요, 운동 시작하기</button>' : ''}</details>`
+    + (p.skipped.length ? `<p class="skip">${p.skipped.map(esc).join('<br>')}</p>` : '')
+    // "왜 이 운동인가요?"는 목록 위로(재평가 12/18)
+    + `<details class="mtCard"><summary><b>왜 이 운동인가요?</b></summary>`
+    + (p.focus.length ? `<div class="exFocus">${p.focus.map(f => `<span class="chipF">${esc(f.name)} · ${['nose', 'chin'].includes(f.key) ? esc(f.hi) + '으로 치우침' : f.key === 'eye' ? esc(f.hi) + ' 높음' : esc(f.lo) + ' 낮음'}</span>`).join('')}</div>${p.focus.some(f => MUSCLE.includes(f.key) && !(changeNow() || pickBase()).sure[f.key]) ? '<p>한 번 잰 방향은 틀릴 수 있어서 지금은 양쪽을 똑같이 해요. 서로 다른 날 3번이 모두 같은 쪽으로 나오면 그쪽에 맞춰요.</p>' : ''}` : p.near ? `<p>모두 고른 편이에요. ${fitted.length ? `고르신 <b>${esc(fitted.join(', '))}</b>에 먼저 맞추고, ` : ''}얼굴 여섯 곳을 모두 보고 차이가 큰 만큼 더 골랐어요. 가장 큰 곳은 <b>${esc(p.near.name)}</b>${/침$/.test(p.near.name) ? '이에요' : '예요'}. 양쪽을 똑같이 해요.</p>` : `<p>여섯 곳이 모두 거의 비슷해요. ${fitted.length ? '고르신 곳과 습관에 맞춰 골랐고, ' : ''}여러 운동을 골고루, 양쪽을 똑같이 해요.</p>`)
+    + `<p>${ch ? `처음 잰 결과에 ${ch.week}주차에 달라진 곳을 더해서 골랐어요.` : '처음 잰 결과로 골랐어요.'} 얼굴 측정은 날마다 조금씩 흔들려서 한 번 다시 쟀다고 핵심 운동이 바뀌지는 않아요. 정해진 확인 때 서로 다른 날 3번을 재면, 측정 오차보다 크게 달라진 곳에 맞춰 다시 골라요. 보조 운동은 날마다 번갈아 나와요.</p></details>`
+    + `<details class="mtCard" id="exAll"${libOpen ? ' open' : ''}><summary><b>모든 운동 보기</b> <span class="muted">${Object.keys(EXDB).length}가지, 어떨 때 하는지</span></summary><div id="exAllIn"></div></details>`
+    + `<details class="mtCard"><summary><b>앞으로 어떻게 바뀌나요?</b></summary><table class="stTbl">${STAGES.map(s => `<tr class="${s.id === pr.stage ? 'on' : ''}"><td>${s.id === pr.stage ? '▶ ' : ''}${esc(s.name)}<br><span class="muted">${esc(s.range)}</span></td><td>${esc(s.change)}<br><span class="muted">${esc(s.freq)}</span></td></tr>`).join('')}</table><p>${esc(p.stage.tip)} 완료한 횟수와 지난 날짜, 해 본 느낌으로만 올라가요. 얼굴 측정값은 횟수와 시간이 아니라 운동 종류를 고를 때만 써요. 보조 운동은 늘 같은 양이에요.</p>`
+    + (co.focus.length ? `<p class="fH" style="margin-top:14px">이런 습관을 줄여 봐요</p><ul>${[...new Set(co.focus.flatMap(f => f.why))].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+    + `</details>`
+    + (gate ? '' : fit) + my + (ch && !stop && !resting && !gate ? changeBox(p, ch) : '') + (p.choose && !stop ? `<div class="panel"><h2>이어갈 운동을 골라 주세요</h2><p class="muted">똑같이 많이 한 운동이라 마음에 드는 것으로 정하면 돼요.</p>${p.choose.map(c => `<button class="btn" data-keep="${c.id}" aria-pressed="${c.on}">${c.on ? '✓ ' : ''}${esc(c.title)}</button>`).join('')}</div>` : '')
+    + `<div class="exList">${p.items.map(card).join('')}</div>`
+    + (p.paused.length ? `<div class="skip"><b>잠시 뺀 운동</b>${p.paused.map(x => `<div>${esc(x.title)}: ${x.out ? `2주 안에 두 번 불편하셔서 뺐어요. 전문가와 먼저 상담해 주세요. <button class="btn" data-unpause="${x.id}">상담했어요, 다시 넣기</button>` : `불편하셔서 쉬고 있어요. ${esc(dateWord(x.until))}부터 한 단계 내려서 다시 해요.`}</div>`).join('')}</div>` : '')
+    + `<p class="muted">전문가 감수 중 초안이에요. 얼굴 운동의 효과 근거는 아직 약해요. ${esc(SAFETY_NOTE)}</p>`
+    + (!p.items.length || gate ? '' : `<div class="cta"><button class="btn ${resting ? '' : 'pri '}big" data-play="all">${resting ? '그래도 할래요' : pr.doneToday ? '다시 하기' : unsafe ? '안전 확인하고 시작하기' : '바로 시작'}</button>${resting ? '<p class="muted">쉬는 날에 한 운동은 단계 횟수에 넣지 않아요.</p>' : ''}</div>`);
+  $('exBody').querySelector('.exList').after(...$('exBody').querySelectorAll('.mtCard'), ...(pr.restart || stop || gate ? [] : [$('exBody').querySelector('details.ask')])); // 안전 확인이 필요한 때에만 맨 위
+  $('exBody').querySelectorAll('details.exCard').forEach(d => { d.open = opened.includes(d.dataset.ex); });
+  // 모든 운동 보기: 부위별로 "이럴 때 해요". 열 때만 그린다(그림 24장)
+  const drawLib = () => {
+    const lib = $('exAllIn'); if (lib.innerHTML) return;
+    lib.innerHTML = GUIDE.map(g => `<h3 class="libH">${esc(g.part)}</h3>` + Object.entries(g.ex).map(([id, when]) => {
+      const q = planNow(short, today(), { only: id }), e = q.items[0], no = blockedBy(id, answers) || (q.paused.length ? '불편하셔서 쉬고 있어요' : ''), x = e || { ...EXDB[id].make(null, null) };
+      return `<div class="libRow">${thumb(x)}<span class="exName"><b>${esc(x.title)}</b><small>${esc(when)}</small>${no ? `<small class="libNo">${esc(no)}</small>` : e ? `<small class="muted">${esc(e.dose)}, 약 ${exMins(e)}분${e.rest.length ? `<br>쉴 때: ${esc(e.rest.join(', '))}` : ''}</small>` : ''}</span>${e && !stop ? `<button class="btn" data-solo="${id}" aria-label="${esc(EXDB[id].title)} 하기">하기</button>` : ''}</div>`;
+    }).join('')).join('');
+    for (const b of lib.querySelectorAll('[data-solo]')) b.onclick = () => {
+      const solo = b.dataset.solo; if (!unsafe) return player.start(planNow(short, today(), { only: solo }).items);
+      gate = { solo }; renderEx(); $('exBody').querySelector('details.ask').scrollIntoView({ block: 'start' });
+    };
+  };
+  if (libOpen) drawLib();
+  $('exAll').ontoggle = () => { libOpen = $('exAll').open; if (libOpen) drawLib(); };
+  for (const el of $('exBody').querySelectorAll('[data-ask]')) el.onchange = () => {
+    answers[el.dataset.ask] = el.checked; store.setItem(ASK_KEY, JSON.stringify(answers)); askOpen = true; renderEx(); askOpen = false; if (exPlan.stopped) scrollTo(0, 0);
+  };
+  const keepAsk = () => { const y = scrollY; store.setItem(ASK_KEY, JSON.stringify(answers)); renderEx(); scrollTo(0, y); };
+  for (const b of $('exBody').querySelectorAll('[data-fit]')) b.onclick = () => {
+    const [k, id] = b.dataset.fit.split(':'), was = answers.care || []; fitOpen = true;
+    if (k === 'care') answers.care = was.includes(id) ? was.filter(x => x !== id) : [...was, id].slice(-2); else { answers.habit = myHabit.includes(id) ? myHabit.filter(x => x !== id) : [...myHabit, id].slice(-2); answers.clench = answers.habit.includes('clench'); }
+    keepAsk(); $('exBody').querySelector(`[data-fit="${k}:${id}"]`)?.focus({ preventScroll: true });
+  };
+  if ($('fitOk')) $('fitOk').onclick = () => { answers.fitAt = today(); fitOpen = false; keepAsk(); };
+  if ($('myEdit')) $('myEdit').onclick = () => { mySaid = ''; myDraft = sch ? { days: [...sch.days], time: sch.time } : { days: [], time: '20:00' }; keepAsk(); };
+  for (const b of $('exBody').querySelectorAll('[data-day]')) b.onclick = () => {
+    const d = +b.dataset.day, was = myDraft.days; if (!was.includes(d) && was.length >= MAX_DAYS) return;
+    myDraft.days = was.includes(d) ? was.filter(x => x !== d) : [...was, d]; keepAsk(); $('exBody').querySelector(`[data-day="${d}"]`)?.focus({ preventScroll: true });
+  };
+  if ($('myTime')) $('myTime').onchange = () => { if ($('myTime').value) myDraft.time = $('myTime').value; };
+  if ($('myOk')) $('myOk').onclick = () => { const had = sch?.cal; if ($('myTime').value) myDraft.time = $('myTime').value; answers.sched = { ...myDraft }; myDraft = null; mySaid = had ? '일정을 바꿨어요. 전에 넣은 알림은 캘린더에서 지우고 새로 넣어 주세요.' : ''; keepAsk(); };
+  if ($('myOff')) $('myOff').onclick = () => { delete answers.sched; myDraft = null; keepAsk(); };
+  if ($('myCal')) $('myCal').onclick = () => { if (!saveSched()) return; answers.sched = { ...answers.sched, cal: today() }; mySaid = '받은 파일을 열어 캘린더에 추가해 주세요. 얼굴 재는 날도 함께 들어 있어요.'; keepAsk(); };
+  if ($('fitEdit')) $('fitEdit').onclick = () => { fitOpen = true; keepAsk(); };
+  for (const b of $('exBody').querySelectorAll('[data-fb]')) b.onclick = () => {
+    const [id, v] = b.dataset.fb.split(':'), y = scrollY; sayFeel(id, v); renderEx(); scrollTo(0, y);
+    if (v === 'pain') painTalk(id);
+  };
+  for (const b of $('exBody').querySelectorAll('[data-keep]')) b.onclick = () => { answers.keep = [b.dataset.keep, ...(answers.keep || []).filter(x => x !== b.dataset.keep)]; store.setItem(ASK_KEY, JSON.stringify(answers)); renderEx(); };
+  if ($('exRemeasure')) $('exRemeasure').onclick = () => { location.hash = '촬영'; };
+  for (const b of $('exBody').querySelectorAll('[data-short]')) b.onclick = () => { answers.short = b.dataset.short === '1'; store.setItem(ASK_KEY, JSON.stringify(answers)); renderEx(); };
+  for (const b of $('exBody').querySelectorAll('[data-unpause]')) b.onclick = () => { sayFeel(b.dataset.unpause, 'back'); renderEx(); };
+  for (const b of $('exBody').querySelectorAll('[data-play]')) b.onclick = () => {
+    const one = b.dataset.play === 'all' ? null : exPlan.items[+b.dataset.play].id;
+    if (!unsafe) return player.start(one ? exPlan.items.filter(e => e.id === one) : exPlan.items);
+    gate = { one }; renderEx(); ($('fitBox') || $('exBody').querySelector('details.ask')).scrollIntoView({ block: 'start' });
+  };
+  if ($('safeOk')) $('safeOk').onclick = () => {
+    const { one, solo } = gate; gate = null; if (!one && !solo) answers.fitAt ||= today(); answers.safeAt = today(); answers.safeV = SAFE_V; store.setItem(ASK_KEY, JSON.stringify(answers)); renderEx();
+    const items = solo ? planNow(short, today(), { only: solo }).items : one ? exPlan.items.filter(e => e.id === one) : exPlan.items; if (items.length) player.start(items); // 방금 체크해서 빠진 운동은 하지 않는다
+  };
+  showView('운동');
+}
+// 느낌 저장(운동마다 하루 한 번, 마지막 답). 'back' = 상담 뒤 다시 넣기는 따로 남긴다
+function sayFeel(id, v) {
+  const list = (exfb[id] ||= []), e = list[list.length - 1], d = today();
+  if (e?.at === d && v !== 'back' && e.v !== 'back') e.v = v; else list.push({ at: d, v });
+  exfb[id] = list.slice(-200); saveFb();
+}
+// 불편했을 때 안내. 턱 운동이면 턱 운동을 모두 멈출지 묻는다
+function painTalk(id) {
+  if (['jawOpen', 'jawSlide', 'masseter', 'templeRelax', 'pressOpen'].includes(id) && confirm('턱이 아프거나 걸리나요? 또는 입이 잘 안 벌어지나요?\n확인을 누르면 턱 운동과 마사지를 모두 멈춰요.')) {
+    answers.jawPain = true; store.setItem(ASK_KEY, JSON.stringify(answers)); if (!$('exView').hidden) renderEx();
+    return alert('턱 운동과 마사지를 모두 멈췄어요. 치과(구강내과) 진료를 받아 주세요.');
+  }
+  alert((exState(id, exlog, exfb, today()).out ? '2주 안에 두 번 불편하셔서 이 운동을 뺐어요. 전문가와 상담해 주세요.' : '이 운동은 이틀 쉬고, 한 단계 내려서 다시 시작해요.') + '\n\n얼굴이 저리거나, 멈춘 뒤에도 아프면 모든 운동을 멈추고 진료를 받아 주세요.');
+}
+// "같이 하기": 한 단계씩 큰 그림·큰 글씨, 남은 초를 세고 소리로 읽어 준다. 거울(전면 카메라)을 켤 수 있다(영상은 저장·전송 안 함).
+const MIRROR_KEY = 'symm.mirror';
+const OLD_KEYS = ['symm.exdone', 'symm.exdays']; // 12/21 전 기록 칸(지우기에서 함께 지운다)
+const didToday = id => exlog.find(x => x.d === today())?.r[id] || 0;
+const doneToday = id => didToday(id) >= DONE_RATIO, triedToday = id => didToday(id) > 0 || exfb[id]?.some(x => x.at === today());
+const player = (() => {
+  let worked = new Set(), counting = false, dark = null, dayPlan = [], list = [], seq = [], ei = 0, si = 0, left = 0, timer = null, paused = false, voice = true, mirror = null, heldFor = 0, free = false, opening = false, aim = null, full = 0, redo = 0, sayEnd = 0; // sayEnd = 안내가 아무리 늦어도 끝났을 시각, aim = 말이 끝나고 자세가 맞기를 기다리는 중(맞은 뒤부터 초를 센다), full = 이번에 셀 초, redo = 처음부터 다시 센 횟수, heldFor = 이번에 이어서 멈춘 초, free = 이 운동은 기다리지 않기로 함, opening = 카메라를 켜는 중 (core/livecheck.js WAIT)
+  const el = id => document.getElementById(id);
+  const IC = { prev: '<path d="M19 5l-9 7 9 7zM6 5v14"/>', pause: '<path d="M8 5v14M16 5v14"/>', play: '<path d="M7 5l11 7-11 7z"/>', next: '<path d="M5 5l9 7-9 7zM18 5v14"/>', voice: '<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 010 6"/>', mute: '<path d="M4 10v4h4l5 4V6l-5 4zM16 10l4 4M20 10l-4 4"/>', cam: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>', done: '<path d="M5 12l5 5 9-10"/>' };
+  const btn = (id, ic, label, on) => { el(id).innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span>${label}</span>`; el(id).classList.toggle('on', !!on); };
+  const btns = () => { btn('plPrev', 'prev', '이전'); btn('plVoice', voice ? 'voice' : 'mute', voice ? '소리' : '소리 끔', voice); btn('plMirror', 'cam', mirror ? '거울 끄기' : '거울', mirror); btn('plPause', paused ? 'play' : 'pause', paused ? '계속' : '멈춤'); btn('plNext', over || seq[si]?.setup ? 'done' : 'next', over ? '마치기' : seq[si]?.setup ? '준비됐어요' : '다음'); };
+  let over = false; // 모든 운동을 마친 화면
+  const speak = txt => { if (!voice || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'ko-KR'; u.rate = 0.85; speechSynthesis.speak(u); };
+  // 실시간 코치: 거울을 켜면 그림이 시킨 동작을 실제로 했는지 본다 (core/livecheck.js, 영상은 저장·전송 안 함)
+  // 자세 안내: 방향 규칙은 core/guide.js와 같음(yaw+ = 코가 본인 왼쪽, roll+ = 본인 오른쪽 눈이 아래)
+  function poseHint(p) {
+    if (!p) return null;
+    if (Math.abs(p.yaw) > 12) return p.yaw > 0 ? '고개가 왼쪽으로 돌아갔어요 → 오른쪽으로 살짝' : '고개가 오른쪽으로 돌아갔어요 → 왼쪽으로 살짝';
+    if (Math.abs(p.roll) > 8) return p.roll > 0 ? '고개가 오른쪽으로 기울었어요 → 왼쪽으로 세워요' : '고개가 왼쪽으로 기울었어요 → 오른쪽으로 세워요';
+    return null;
+  }
+  const setHint = (text, cls) => { for (const k of ['plHint', 'plCamTag']) { el(k).textContent = text; el(k).className = (k === 'plHint' ? 'mtHint ' : 'camTag ') + (cls || ''); } el('plCamTag').hidden = !text; };
+  // 얼굴 위 표시 (core/overlay.js). 얼굴을 놓치면 지운다.
+  function drawOv(fig, face, res) {
+    const v = el('plCam'), svg = face && v.videoWidth ? overlaySVG(fig, face, v.videoWidth, v.videoHeight, res) : '';
+    if (svg) el('plOv').setAttribute('viewBox', `0 0 ${v.videoWidth} ${v.videoHeight}`);
+    el('plOv').innerHTML = svg; el('player').classList.toggle('ov', !!svg);
+  }
+  // 손 인식은 받는 데 시간이 걸려, 손을 쓰는 운동이 있으면 시작할 때 미리 받는다
+  const needHands = () => { if (handsReady === null) { handsReady = false; loadHands().then(() => { handsReady = true; }).catch(() => { handsReady = 'fail'; }); } return handsReady; };
+  let handsReady = null; // null = 아직 안 받음, false = 받는 중, true = 준비됨, 'fail' = 실패
+  const live = (() => {
+    let on = false, calm = false, restAt = 0, hereAt = -1e9, low = [], rollV = 0, rollAt = -1e9, rest = [], pitches = [], K = NaN, restMean = null, busy = false, seen = 0, hit = 0, total = 0, done = 0, face = null, faceAt = 0, hand = null, handStep = null, handRes = null, wrongAt = 0, saidAt = 0, unseenAt = null, unseenT = 0, poseAt = 0, poseOk = false, failed = false, mk = { k: null, since: 0, at: 0, text: '' };
+    const mark = (k, text = '') => { const now = performance.now(); if (k !== mk.k) mk.since = now; mk.k = k; mk.at = now; mk.text = text; }; // 지금 어떻게 하고 있는지
+    // 다른 곳을 1초 넘게 만지면 말로도 알려 준다 (안내를 읽는 중이면 기다리고, 6초에 한 번까지)
+    function nag(j, now) {
+      if (!j.say) { wrongAt = 0; return; }
+      wrongAt ||= now;
+      if (now - wrongAt > 1000 && now - saidAt > 6000 && !window.speechSynthesis?.speaking) { saidAt = now; speak(j.say); navigator.vibrate?.(80); }
+    }
+    function reset() { wrongAt = 0; calm = false; low = []; rest = []; pitches = []; restMean = null; setHint('', ''); }
+    // 단계가 끝날 때: 카메라가 본 동작이면 해냈는지 센다 (잇달아 3번 맞아야 해낸 것으로)
+    function stepEnd() { wrongAt = 0; if (seen >= 5) { total++; if (hit >= 3) done++; } seen = hit = 0; mk = { k: null, since: performance.now(), at: 0, text: '' }; }
+    const posed = p => p && { ...p, up: ([...pitches].sort((a, b) => a - b)[pitches.length >> 1] ?? 0) - p.pitch }; // up = 힘 뺀 얼굴보다 고개를 든 각도
+    // 쉬는 단계 바로 앞에서 시킨 동작
+    const before = () => { for (let i = si - 1; i >= 0 && seq[i].work; i--) { const w = wantOf(list[ei], seq[i].fig); if (w.type !== 'rest') return ['move', 'pose'].includes(w.type) ? w : null; } return null; };
+    async function frame() {
+      if (!on) return;
+      if (!busy && mirror && seq[si] && list[ei] && el('plCam').readyState >= 2) {
+        busy = true;
+        try {
+          const v = el('plCam'), s = seq[si], want = s.intro ? { type: 'rest' } : wantOf(list[ei], s.fig), r = await detectVideo(v, performance.now());
+          const f = r && featuresOf(r.face, v.videoWidth, v.videoHeight, r.matrix), ph = r && poseHint(r.pose), needRest = ['move', 'rest', 'basic'].includes(want.type);
+          el('plLive').hidden = want.type !== 'move' || !calm;
+          if (r) { face = r.face; faceAt = performance.now(); if (r.pose) { rollV = r.pose.roll; rollAt = faceAt; } }
+          if (r && (!ph || ['pose', 'hand', 'touch'].includes(want.type))) hereAt = faceAt;
+          if (!calm && (!f || ph)) rest = pitches = []; // 기억하는 동안 얼굴이 나가거나 돌아가면 처음부터
+          if (s !== seq[si]) { /* 인식하는 사이 단계가 넘어감 */ }
+          else if (want.type === 'hand' || want.type === 'touch') { // 마사지: 손이 얼굴을 가리면 잠깐은 마지막 얼굴 자리를 쓴다
+            if (handStep !== s) { handStep = s; hand = handTracker(spotsOf(s.fig), want.type === 'touch'); handRes = null; wrongAt = 0; if (!['ok', 'nohand', 'wrong'].includes(mk.k)) mark('nohand', '손끝을 동그라미에 대 주세요'); }
+            const ready = needHands();
+            if (ready === 'fail') { setHint(UNSEEN, ''); mark(null); }
+            else if (!ready) { setHint('손을 볼 준비를 하고 있어요', ''); mark('nohand', '손을 볼 준비를 하고 있어요. 잠시만요'); }
+            else if (!face || performance.now() - faceAt > HC.faceKeepMs) { const t = '얼굴이 보이게 손끝만 대 주세요'; setHint(t, 'warn'); mark('nohand', t); }
+            else {
+              const hs = await detectHands(v, performance.now(), face);
+              if (s === seq[si]) { const j = hand(face, hs, v.videoWidth / v.videoHeight, performance.now()); if (j.ok !== null) { seen++; if (hit < 3) hit = j.ok ? hit + 1 : 0; } setHint(j.text, j.cls); handRes = j; mark(j.ok === false ? 'wrong' : j.gone ? 'nohand' : 'ok', j.text); nag(j, performance.now()); }
+            }
+          }
+          else if (want.type === 'unseen') { if (unseenAt !== list[ei]) { unseenAt = list[ei]; unseenT = performance.now(); } setHint(performance.now() - unseenT < 4000 ? UNSEEN : '', ''); } // 운동마다 처음 4초만(평가 12/18: 반복돼 거슬림)
+          else if (want.type === 'pose') { // 고개를 많이 돌리면 얼굴을 놓칠 수 있다: 맞는 쪽으로 가던 중이면 맞게 하는 것으로 본다
+            const j = r?.pose ? judge(want, null, null, posed(r.pose)) : null; // 고개를 들면 pitch가 작아진다. 휴대폰 높이가 달라도 되게 힘 뺀 얼굴과 비교한다
+            if (j) { poseAt = performance.now(); poseOk = !!j.ok; if (hit < 3) hit = j.ok ? hit + 1 : 0; seen++; }
+            const side = !j && poseOk && performance.now() - poseAt < (want.key === 'up' ? 20000 : 8000); // 천장을 보는 동안은 얼굴을 놓치기 쉽다
+            setHint(j ? j.text : side ? '좋아요, 그대로!' : '얼굴이 화면 가운데 오게 해 주세요', (j ? j.ok : side) ? 'good' : 'warn'); mark(j ? (j.ok ? 'ok' : 'wrong') : side ? 'ok' : 'away', j ? j.text : '얼굴이 안 보여요. 돌아오면 이어서 할게요');
+          }
+          else if (!f) { setHint('얼굴이 화면 가운데 오게 해 주세요', 'warn'); mark('away', '얼굴이 안 보여요. 돌아오면 이어서 할게요'); }
+          else if (ph) { setHint(ph, 'warn'); mark('wrong', ph); }
+          else if (needRest && !calm) {
+            const bad = notCalm(f); restMean = null;
+            if (bad) { rest = []; pitches = []; setHint(bad, 'warn'); mark('wrong', bad); }
+            else { if (!rest.length) { rest = []; pitches = []; restAt = performance.now(); } rest.push(f); if (r.pose) pitches.push(r.pose.pitch); calm = rest.length >= 10 && performance.now() - restAt > 1200; setHint('기준 잡는 중 — 힘 빼고 2초만 가만히', 'warn'); mark(null); }
+          }
+          else if (want.type === 'rest' && s.label === '준비') { setHint('아래 설명대로 준비해요', ''); mark(null); }
+          else if (s.intro) { setHint('준비됐어요. 동작을 시작하면 봐 드릴게요', ''); mark(null); }
+          else {
+            if (needRest) { if (!Number.isFinite(K)) K = canthMM(rest); restMean ??= meanPts(rest.map(x => toMM(x, K))); }
+            const cur = needRest ? toMM(f, K) : null, pw = want.type === 'rest' && s.work ? before() : null;
+            const still = pw && judge(pw, restMean, cur, posed(r.pose)).ok === true; // 앞 동작을 아직 풀지 않았으면 다음 번으로 넘어가지 않는다
+            if (pw && belowRest(pw, restMean, cur)) { low.push(f); if (low.length >= 10) { rest = low; low = []; restMean = null; } } else low = []; // 처음 기억이 힘 준 얼굴이었으면 지금 얼굴로 다시 기억한다
+            const j = still ? { ok: false, cls: 'warn', text: '힘을 풀고 처음 얼굴로 돌아와요' } : judge(want, restMean ?? cur, cur, r.pose);
+            if (j.m) { const tgt = ACT[want.act].min * 3, [L, R] = 'T' in j.m ? [j.m.T, j.m.T] : [j.m.L, j.m.R]; el('plLL').style.width = `${Math.min(100, 100 * Math.max(0, L) / tgt)}%`; el('plLR').style.width = `${Math.min(100, 100 * Math.max(0, R) / tgt)}%`; }
+            if (j.ok !== null) { seen++; if (hit < 3) hit = j.ok ? hit + 1 : 0; }
+            mark(j.ok === null ? null : j.ok ? 'ok' : 'wrong', j.text);
+            if (want.type === 'basic' && j.ok === null) { if (unseenAt !== list[ei]) { unseenAt = list[ei]; unseenT = performance.now(); } setHint(performance.now() - unseenT < 4000 ? BASIC : '', ''); }
+            else setHint(j.ok && exPlan?.stage?.id >= 2 ? '✓' : j.text, j.cls); // 익히기 단계부터는 틀릴 때만 말로 안내(피드백 줄이기)
+          }
+          if (on && s === seq[si]) drawOv(s.intro ? null : s.fig, performance.now() - faceAt < HC.faceKeepMs ? face : null, want.type === 'hand' || want.type === 'touch' ? handRes : null);
+        } catch (e) { console.warn('실시간 코치', e); }
+        busy = false;
+      }
+      requestAnimationFrame(frame);
+    }
+    // 기다릴 이유. 잠깐 튄 것은 넘긴다. 새로 본 것이 없으면(인식이 느릴 때) 마지막에 본 대로 기다린다
+    const why = () => { const now = performance.now(); return on && WAIT.keep[mk.k] && now - mk.since > WAIT.keep[mk.k] ? mk.k : null; };
+    return { reset, stepEnd, why, ready: () => calm, here: () => performance.now() - hereAt < 1500, failed: () => failed, fail() { failed = true; }, right: type => (['hand', 'touch', 'pose'].includes(type) ? mk.k === 'ok' && performance.now() - mk.since > 300 : hit >= 3), on: () => on && !failed, text: () => mk.text, roll: () => on && performance.now() - rollAt < 1500 ? rollV : null, clear() { seen = hit = total = done = 0; }, score: () => ({ total, done }), start() { on = true; reset(); requestAnimationFrame(frame); }, stop() { on = false; face = null; wrongAt = 0; el('plLive').hidden = true; setHint('', ''); drawOv(null, null); } };
+  })();
+  // 지금 운동에서 건너뛰지 않은 동작만큼 오늘 기록에 남긴다
+  function tally() { const e = list[ei]; if (!e || !worked.size) return; exlog = record(exlog, today(), e.id, worked.size / e.work, dayPlan); worked.clear(); store.setItem(LOG_EX, JSON.stringify(exlog)); }
+  const secs = seq => seq.reduce((a, s) => a + stepSec(s), 0);
+  // 전체에서 남은 시간
+  function leftText() { const m = Math.ceil((left + secs(seq.slice(si + 1)) + list.slice(ei + 1).reduce((a, e) => a + 7 + secs(playSequence(e)), 0)) / 60); return `${ei + 1}/${list.length}번째 운동 · ${m > 1 ? `약 ${m}분 남았어요` : '거의 다 했어요'}`; }
+  function loadEx() { worked.clear(); free = false; seq = [{ say: `${list[ei].title}. ${list[ei].goal}`, fig: list[ei].prep[0]?.fig || {}, sec: 7, label: ei ? '다음 운동' : '첫 운동', intro: true }, ...playSequence(list[ei])]; if (!ei) seq.unshift(setupStep(list), ...(list[0].id === 'tongueRest' ? [] : [calmStep()])); si = 0; live.reset(); show(); }
+  function show() {
+    const s = seq[si];
+    el('plSegs').innerHTML = list.map((_, i) => `<i class="${i < ei ? 'on' : i === ei ? 'now' : ''}"></i>`).join('');
+    el('plTitle').textContent = s.calm ? '시작 전 10초' : list[ei].title; el('plLabel').textContent = [s.label, s.hold ? `${s.base ?? s.sec}초 버티기` : ''].filter(Boolean).join(' · ');
+    const rp = (s.label || '').match(/^(\d+)\/(\d+)번/); el('plReps').innerHTML = rp ? Array.from({ length: +rp[2] }, (_, i) => `<i class="${i + 1 < +rp[1] ? 'on' : i + 1 === +rp[1] ? 'now' : ''}"></i>`).join('') : ''; el('player').classList.toggle('hold', !!s.hold);
+    el('player').dataset.ex = list[ei].id; el('player').dataset.fig = JSON.stringify(s.fig || {}); // 점검용(tests/waitgood.html): 지금 시키는 동작
+    el('plFig').innerHTML = figSVG(s.fig); el('player').classList.toggle('side', s.fig?.view === 'side'); sayText();
+    const pre = eyesOpenSay(s.say); left = full = s.sec + (pre && !voice ? 3 : 0); heldFor = redo = 0; quick = false; hold(false); const words = pre + (s.short || s.say); sayEnd = voice ? performance.now() + 1500 + 1600 * talkSec(words) : 0; aim = afterTalk(s) || (s.work && canJudge(wantOf(list[ei], s.fig))) ? { at: performance.now(), cap: voice ? 1500 + 1600 * talkSec(words) : 0 } : null; // cap = 말이 끝났다는 신호가 안 와도 이만큼만 기다림
+    counting = false; btns(); el('plLeft').textContent = leftText(); tick(true);
+    if (eyesShut(s)) dark ||= {};
+    speak(pre + (s.short || s.say) + (s.hold && eyesShut(s) && s.fig.level && /^1\//.test(s.label) ? (live.roll() == null ? ' 끝나면 말해 드릴게요.' : ' 기울면 말해 드릴게요.') : '')); navigator.vibrate?.(40);
+  }
+  // 거울을 켰을 때는 화면에 짧은 첫 문장만(자세한 말은 소리로)
+  function sayText() { const s = seq[si]; if (s) el('plSay').textContent = mirror && !s.intro ? (s.say.match(/^[^.!?]+[.!?]?/)?.[0] || s.say) : mirror && !s.calm ? list[ei].title : s.say; }
+  let quick = false; // 얼굴이 준비되기를 기다리는 동안은 자주 봐서, 준비되면 바로 넘어간다(12/24 가상 사용자)
+  function tick() {
+    const ready = aim && judged(); // 자세가 맞기 전에는 숫자 대신 "자세"
+    el('plSec').textContent = ready ? '자세' : left; el('plSec').classList.toggle('aim', !!ready); el('plSec').style.setProperty('--p', (aim ? 0 : Math.max(0, 100 * (1 - left / full))) + '%');
+    clearTimeout(timer); if (paused) return;
+    if (aim) { timer = setTimeout(aiming, 200); return; }
+    timer = setTimeout(() => {
+      if (left <= 1 && performance.now() < sayEnd && window.speechSynthesis?.speaking) { if (quick && !notReady()) { quick = false; hold(false); } return tick(); } // 안내를 다 말하기 전에는 넘어가지 않는다. 얼굴이 돌아왔으면 기다린다는 표시는 바로 지운다
+      const was = heldFor; if (waiting()) return tick();
+      if (was && !free && seq[si].work && canJudge(wantOf(list[ei], seq[si].fig))) { // 멈췄다가 다시 맞음: 틀렸던 동안의 초는 세지 않는다
+        const to = redoTo(full, left, was, redo); if (to > left) redo++; left = to; if (left <= 3) countdown(); return tick();
+      }
+      if (--left > 0) { countdown(); return tick(); } next(true);
+    }, quick ? 250 : 1000);
+  }
+  const judged = () => { const want = wantOf(list[ei], seq[si].fig); return !free && !!mirror && live.on() && canJudge(want) && !(['hand', 'touch'].includes(want.type) && handsReady === 'fail'); };
+  // 말이 끝나고 자세가 맞으면 그때부터 초를 센다. 카메라로 볼 수 없는 동작과 거울을 끈 때는 말이 끝나면 바로 센다
+  function aiming() {
+    const s = seq[si], want = wantOf(list[ei], s.fig), now = performance.now(), sy = window.speechSynthesis;
+    if (!aim.from) { if (voice && sy && (now - aim.at < 400 || ((sy.speaking || sy.pending) && now - aim.at < aim.cap))) return tick(); aim.from = now; }
+    const can = judged(), t = (now - aim.from) / 1000, go = afterAim(s, want, !!(seq[si + 1]?.work && seq[si + 1].hold), can, afterTalk(s) ? s.base : Math.max(1, Math.round(s.sec - (now - aim.at) / 1000)));
+    if (can && (!live.right(want.type) || live.why())) { // 한 번 맞았어도 지금 풀었거나 자리를 비웠으면 기다린다
+      aim.ok = null;
+      const late = Math.floor(t - (s.hold || want.type === 'hand' ? 1.2 : Math.min(4, s.base))); // 천천히 움직이는 동안은 재촉하지 않는다
+      if (late >= 0 && late >= heldFor) { heldFor = late; tellWait(s, want, live.why()); heldFor++; hold(true, heldFor > WAIT.help); }
+      return tick();
+    }
+    aim.ok ??= now; // 자세가 맞고 1초는 지나야 버티기로 넘어간다. 맞추자마자 다음 말이 나오면 쫓기는 느낌이 든다
+    if ((now - aim.at) / 1000 < go.min || (can && !go.count && now - aim.ok < 1000)) { heldFor = 0; hold(false); return tick(); }
+    aim = null; heldFor = 0; hold(false); if (!go.count) return next(true);
+    left = full = go.count; if (left <= 3) countdown(); tick();
+  }
+  // 준비 단계의 끝: 힘 뺀 얼굴을 기억하고, 얼굴이 앞에 있어야 다음으로
+  const notReady = () => { const s = seq[si]; return ((s.intro && !s.setup) || ['준비', '쉬기'].includes(s.label)) && left <= 1 && !live.failed() && (opening || (mirror && !(live.ready() && live.here()))); };
+  // 맞게 할 때만 초가 간다: 카메라가 다르게 보면 초를 세우고 무엇을 고칠지 말해 준다
+  function waiting() {
+    const s = seq[si], why = live.why(), want = wantOf(list[ei], s.fig), first = notReady();
+    if (free || (!first && !mustWait(s, want, left, { why }))) { heldFor = 0; quick = false; hold(false); return false; }
+    tellWait(s, want, why, first); quick = !!first; heldFor += quick ? .25 : 1; hold(true, heldFor > WAIT.help); return true;
+  }
+  // 왜 기다리는지 말해 준다(12초에 한 번)
+  function tellWait(s, want, why, first) {
+    if (want.type === 'level' && eyesShut(s) && live.roll() != null) Object.assign(dark ||= {}, { seen: true, tilt: live.roll() > 0 ? 'R' : 'L' });
+    const txt = first ? live.text() || (live.ready() ? '얼굴이 안 보여요. 화면 가운데로 와 주세요' : '정면을 보고 얼굴 힘을 빼 주세요. 얼굴을 기억하고 있어요.') : live.text() || '그림처럼 자세를 맞춰 주세요';
+    if (heldFor === WAIT.help) speak('무리해서 힘주지 않아도 돼요. 카메라가 잘못 보면 그냥 이어 하기를 눌러요.');
+    else if (heldFor % (why === 'away' || first ? 15 : 12) === 0 && !(want.type === 'hand' && why === 'wrong') && !window.speechSynthesis?.speaking) speak(txt.replace(/\s*→\s*/g, '. ').replace(/\s*—\s*/g, ', ')); // 다른 곳을 만질 때는 nag가 말한다
+  }
+  function hold(on, help) { el('plSec').classList.toggle('wait', on); el('plWait').hidden = !on; el('plWait').textContent = aim ? '자세를 맞추면 세기 시작해요' : '맞게 하면 이어서 해요'; el('plFree').hidden = !(on && help); }
+  // 눈을 감았다가 뜨는 단계로 넘어갈 때 먼저 할 말
+  function eyesOpenSay(next) { if (!dark || eyesShut(seq[si])) return ''; const t = shutEnd(dark, next); dark = null; return t; }
+  // 버티기의 마지막 3초는 말로 세어 준다(화면을 안 봐도 끝을 알게)
+  function countdown() { const s = seq[si], shut = eyesShut(s);
+    if (shut && left > 3) { if (!window.speechSynthesis?.speaking) { const t = shutSay(s, left, live.roll(), dark ||= {}); if (t) speak(t); } return; }
+    const long = s.work && s.sec >= 15; // 문지르기처럼 긴 동작: 절반과 끝을 말해 준다
+    if (long && left === Math.floor(s.sec / 2) && !window.speechSynthesis?.speaking) speak('절반 했어요. 부드럽게 계속해요.');
+    if (!(s.hold || shut || long) || full < 3 || left > 3) return; if (left === 3) counting = shut || long || !window.speechSynthesis?.speaking; if (counting) speak(['하나', '둘', '셋'][left - 1]); }
+  function prev() { if (over) return; clearTimeout(timer); live.stepEnd(); si = Math.max(0, si - 1); show(); }
+  function next(auto) {
+    live.stepEnd(); if (auto === true && seq[si]?.work) worked.add(si);
+    if (++si < seq.length) return show();
+    tally(); if (++ei < list.length) return loadEx();
+    finish();
+  }
+  function finish() {
+    const did = exlog.find(x => x.d === today())?.done, bye = did ? '오늘 운동 완료했어요. 잘했어요.' : '여기까지 했어요.';
+    el('plFig').innerHTML = ''; el('player').classList.remove('side'); el('plSay').textContent = bye; setHint('', ''); el('plLabel').textContent = ''; el('plSec').textContent = '';
+    overInfo(did); doneCard(did); feelAsk(); el('plTitle').textContent = '오늘의 운동'; el('plLeft').textContent = el('plReps').textContent = ''; el('player').classList.remove('hold'); el('player').scrollTop = 0;
+    el('plSec').style.setProperty('--p', '100%'); over = true; drawOv(null, null); el('player').classList.add('over'); el('plSegs').querySelectorAll('i').forEach(x => { x.className = 'on'; }); btns(); speak((dark ? shutEnd(dark) : '') + bye); dark = null; navigator.vibrate?.([60, 60, 60]);
+  }
+  // 오늘 칸이 채워지는 2주 달력과 다음 단계까지 온 만큼
+  function doneCard(did) {
+    const j = journeyOf({ sessions: curS(), log: exlog, today: today(), live: true }), pr = prog(), need = RULES[pr.stage - 1]?.need;
+    el('plDone').innerHTML = (did ? '<svg class="doneMark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 14-15"/></svg>' : '') + (j ? dotsHTML(j) : '')
+      + (pr.stage < 4 && need ? `<p>${esc(STAGES[pr.stage - 1].name)} 단계 ${Math.min(pr.count, need)}/${need}번</p><div class="stBar"><i style="width:${Math.min(100, 100 * pr.count / need)}%"></i></div>` : '');
+  }
+  // 느낌은 한 번에 묻는다. 오늘 이미 답한 운동(불편했던 운동)은 덮어쓰지 않는다
+  function feelAsk() {
+    const box = el('plFeel'), ids = list.filter(e => triedToday(e.id) && !exfb[e.id]?.some(x => x.at === today()));
+    const end = t => { box.innerHTML = `<p role="status">${t}</p>`; };
+    if (!ids.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<p>힘들거나 불편한 운동이 있었나요?</p><div><button data-f="ok">모두 괜찮았어요</button><button data-f="hard">힘든 운동이 있었어요</button><button data-f="pain">불편한 운동이 있었어요</button></div>';
+    for (const b of box.querySelectorAll('[data-f]')) b.onclick = () => {
+      const v = b.dataset.f; if (v === 'ok') { ids.forEach(e => sayFeel(e.id, 'ok')); return end('기록했어요.'); }
+      box.innerHTML = `<p>어떤 운동이었나요?</p><div>${ids.map(e => `<button data-id="${e.id}">${esc(e.title)}</button>`).join('')}</div>`;
+      for (const c of box.querySelectorAll('[data-id]')) c.onclick = () => { sayFeel(c.dataset.id, v); overInfo(exlog.find(x => x.d === today())?.done); feelAsk(); if (v === 'pain') painTalk(c.dataset.id); };
+    };
+  }
+  // 완료 화면: 이어서 한 횟수 · 단계 · 다음 운동 날 · 다음 측정까지
+  function overInfo(did) {
+    const d = today(), pr = prog(), nd = nextDay(), np = prog(nd), n = runOf(exlog, d), li = [];
+    if (!did) li.push('핵심 운동 동작의 80% 이상을 하면 오늘 운동이 완료돼요. 이어서 해도 돼요.');
+    else {
+      li.push(n >= 2 ? `${n}번 이어서 운동했어요. 쉬는 날은 끊지 않아요.` : '오늘 운동을 기록했어요.');
+      if (pr.rest) li.push('쉬는 날에 한 운동이라 단계 횟수에는 넣지 않았어요.');
+      li.push(`${stageLine(pr)}${np.stage > pr.stage ? `. 다음 운동부터 ${STAGES[np.stage - 1].name} 단계예요: ${STAGES[np.stage - 1].change}` : ''}`);
+      const t = planNow(answers.short !== false, nd);
+      li.push(`${daysBetween(d, nd) > 1 ? '내일은 쉬는 날이에요. ' : ''}다음 운동 ${dateWord(nd)}: ${t.items.map(e => e.title).join(' · ')} (약 ${planMins(t)}분)`);
+    }
+    const nm = nextMeasure(sessions, new Date(), pr.epoch); if (nm) li.push(nm.due ? '오늘 측정할 차례예요. 운동 뒤에 재 보세요.' : nm.text);
+    el('plOver').innerHTML = li.map(x => `<li>${esc(x)}</li>`).join('');
+    const cal = mySched()?.cal; el('plRemind').hidden = !did || (!!cal && daysBetween(cal, d) < CAL_WEEKS * 7); // 이미 캘린더에 있으면 다시 권하지 않는다
+    el('plRemind').textContent = daysBetween(d, nd) === 1 ? '내일도 알려주세요' : '다음 운동 날에 알려주세요';
+  }
+  async function toggleMirror() {
+    if (mirror) { live.stop(); mirror.getTracks().forEach(t => t.stop()); mirror = null; el('plCam').hidden = true; el('player').classList.remove('mir'); btns(); sayText(); return; }
+    opening = true;
+    try { mirror = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }); el('plCam').srcObject = mirror; el('plCam').hidden = false; el('player').classList.add('mir'); btns(); sayText(); loadFaceVideo().then(() => { if (mirror) live.start(); if (list.some(e => e.loop.some(p => ['hand', 'touch'].includes(wantOf(e, p.fig).type)))) needHands(); }).catch(() => live.fail()); }
+    // 실패해도 운동 지시문은 그대로 두고, 할 수 있는 일을 짧게 알린다(평가 12/18: 지시문이 실패 문구로 덮였음)
+    catch (e) { setHint(e?.name === 'NotAllowedError' ? '카메라가 꺼져 있어요. 거울을 보며 따라 해 주세요 (설정에서 허용하면 다시 쓸 수 있어요)' : '카메라 없이 해요. 거울을 보며 따라 해 주세요', ''); if (e?.name === 'NotAllowedError') store.setItem(MIRROR_KEY, '0'); const said = el('plCamTag').textContent; setTimeout(() => { if (!mirror && el('plCamTag').textContent === said) setHint('', ''); }, 6000); }
+    opening = false;
+  }
+  // 운동하는 동안 화면이 저절로 꺼지지 않게 한다(지원하는 휴대폰에서만)
+  let lock = null; const awake = () => { navigator.wakeLock?.request('screen').then(l => { if (el('player').hidden) l.release(); else lock = l; }).catch(() => {}); };
+  // 다른 앱에 갔다 오면: 가 있는 동안은 멈추고, 돌아오면 그 동작을 처음부터 다시 말해 준다. 카메라가 꺼졌으면 다시 켠다
+  document.addEventListener('visibilitychange', async () => {
+    if (el('player').hidden || over) return;
+    if (document.hidden) { clearTimeout(timer); window.speechSynthesis?.cancel(); return; }
+    awake(); if (mirror?.getVideoTracks()[0]?.readyState === 'ended') { await toggleMirror(); await toggleMirror(); }
+    if (!paused) { live.stepEnd(); show(); }
+  });
+  function stop() { lock?.release().catch(() => {}); lock = null; if (!over) tally(); clearTimeout(timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); if (mirror) toggleMirror(); el('player').hidden = true; document.body.classList.remove('playing'); }
+  el('plClose').onclick = () => { stop(); route(); }; // 다 한 뒤 ✕로 닫아도 완료 표시가 바로 보이게
+  el('plNext').onclick = () => { clearTimeout(timer); if (over) { stop(); return route(); } next(); };
+  el('plPrev').onclick = prev;
+  el('plFree').onclick = () => { free = true; hold(false); };
+  el('plPause').onclick = () => { if (over) return; paused = !paused; btns(); if (!paused) tick(); else clearTimeout(timer); };
+  // 불편하면 그 운동을 바로 멈추고 다음 운동으로 넘기지 않고 목록으로 돌아간다(다음에 무엇을 할지 사용자가 정하게)
+  el('plPain').onclick = () => { const id = list[ei].id; stop(); sayFeel(id, 'pain'); route(); painTalk(id); };
+  el('plRemind').onclick = () => { saveICS({ exercise: true, inDays: daysBetween(today(), nextDay()), ...(mySched() ? { hour: +mySched().time.slice(0, 2), minute: +mySched().time.slice(3) } : {}) }, '이브나-운동-알림.ics'); el('plRemind').textContent = '받은 파일을 열어 캘린더에 추가해 주세요'; };
+  el('plAgain').onclick = () => begin(list);
+  el('plVoice').onclick = () => { voice = !voice; btns(); if (!voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+  el('plMirror').onclick = () => toggleMirror().then(() => store.setItem(MIRROR_KEY, mirror ? '1' : '0')); // 켠 적이 있으면 다음부터 자동
+  function begin(items) { if (!items.length) return; list = items.map(inSession); dark = null; dayPlan = exPlan.items.filter(e => e.core).map(e => ({ id: e.id, work: e.work })); ei = 0; live.clear(); paused = false; over = false; el('player').classList.remove('over'); btns(); el('player').hidden = false; document.body.classList.add('playing'); awake(); loadEx(); if (!mirror && store.getItem(MIRROR_KEY) !== '0') toggleMirror(); }
+  return { start: begin };
+})();
+// 움직임 검사(베타): 정면 3장과 따로 된 PC 시제품. 계산 core/beta.js, 화면 core/betaui.js. 결과는 여기·운동 고르기·점수에 쓰지 않는다.
+const MTSIM = new URLSearchParams(location.search).get('mtsim');
+const PILOT = /\.trycloudflare\.com$/.test(location.hostname) ? 'T' : null; // 휴대폰 시험 주소에서는 어떻게 열어도 시범 화면으로(12/22 주소를 놓치면 시범이 아닌 채로 돌아갔다)
+const SHOW_MT = MTSIM != null || !!PILOT || new URLSearchParams(location.search).has('beta');
+const beta = createBeta({ store, now: localTime, sim: DEMO || MTSIM != null, fast: MTSIM === 'fast', simOver: DEMO ? DEMO_PERSON : {}, dev: document.documentElement.dataset.public !== '1' || new URLSearchParams(location.search).has('beta') });
+if (new URLSearchParams(location.search).has('beta')) setTimeout(() => beta.open({ who: new URLSearchParams(location.search).get('who') || PILOT })); // 시험용: 바로 열기. 공개판에서도 이 주소를 아는 사장님은 계속 시험할 수 있다
+$('exBack').onclick = () => { location.hash = '결과'; };
+$('resBack').onclick = () => { history.replaceState(null, '', location.pathname + location.search); fresh = false; route(); };
+addEventListener('hashchange', route);
+function renderTrend() {
+  renderCoach();
+  $('shareBtn').hidden = !sessions.length;
+  $('recEmpty').hidden = !!(sessions.length || shots.length);
+  $('recEmptyText').textContent = allSess.length ? '올린 사진의 결과는 참고용이라 여기에 쌓이지 않아요. 카메라로 찍으면 기록이 시작돼요.' : '아직 기록이 없어요. 첫 분석을 하면 여기에 쌓여요.';
+  if (PUBLIC) { $('remind').hidden = $('remindInfo').hidden = !sessions.length; $('trendCard').hidden = !sessions.length && !shots.length; $('helpCard').hidden = !sessions.length; }
+  $('sessInfo').textContent = `측정 ${sessions.length}회${shots.length ? ` · 지금 찍는 중 ${shots.length}/${shotGoal()}장` : ''}${allSess.length > sessions.length ? ` · 비교에서 뺀 기록 ${allSess.length - sessions.length}회(올린 사진·예전 측정 방법)` : ''}`;
+  // 변화는 측정 주(0·2·4·8·12주)의 3일 평균끼리만 비교한다(12/21)
+  const cs = curS(), ds = dSess(), done3 = roundsOf(cs).filter(r => r.full), t = trend(done3, cs), days = baselineSessions(ds).length;
+  const nm = nextMeasure(sessions, new Date(), prog().epoch), nextHTML = nm ? `<p class="next${nm.due ? ' due' : ''}">${esc(nm.text)}</p>` : '';
+  const daysNote = days < BASELINE_DAYS ? (PUBLIC
+    ? (days ? `<p class="muted">다른 날 측정 ${days}/${BASELINE_DAYS}일 — ${BASELINE_DAYS}일의 평균이 앞으로의 기준이 돼요.</p>` : '')
+    : `<p class="muted">다른 날 측정 ${days}/${BASELINE_DAYS}일 — 눈썹·입꼬리·입 기울기는 날마다 조금씩 달라서, 서로 다른 ${BASELINE_DAYS}일을 모은 뒤 변화를 판단해요. 이 기간에는 루틴을 아직 시작하지 않아요.</p>`) : '';
+  // D-day 머리줄 + 균형 막대 (core/daycard.js): 숫자 대신 그림으로, 오차 안의 차이는 "비슷해요"
+  const D = dayNumber(ds), lastD = ds.length ? dayOf(ds, ds[ds.length - 1]) : 0;
+  // D 표기 통일(평가 12/18): "D숫자 (처음 잰 날부터 n일째)" 한 가지 방식. 오늘과 마지막 측정이 다르면 며칠 전인지 함께.
+  const dWord = d => d === 1 ? '처음 잰 날' : `처음 잰 날부터 ${d}일째`;
+  const dayHead = sessions.length ? `<div class="dday"><b>오늘 D${D}</b><span>${dWord(D)} · ${lastD === D ? '오늘 측정 완료' : `마지막 측정 D${lastD} (${D - lastD}일 전)`} · 측정 ${sessions.length}회</span></div>` : '';
+  const legend = `<div class="barRow muted barLegend"><span></span><span class="lg"><span>← 내 왼쪽</span><span>가운데</span><span>내 오른쪽 →</span></span><span></span></div>`;
+  const barRow = (k, now, prev, word, col) => `<div class="barRow"><span>${TH[k].n}</span>${balanceBar(k, now, prev)}<b style="color:${col}">${esc(word)}</b></div>`;
+  if (!t) {
+    // 첫 측정만 있을 때: 3장 평균 결과를 바로 보여준다(비교는 다음 측정부터)
+    const first = roundsOf(cs)[0] || ds[ds.length - 1], n0 = first?.days?.length || 1;
+    $('trend').innerHTML = first
+      ? dayHead + nextHTML + `<p class="barTitle">처음 잰 내 균형 <span class="muted"><span style="color:var(--series)">●</span> ${n0 > 1 ? `${n0}일 평균` : '이 측정이 기준이 돼요'}</span></p>` + legend
+        + KEYS.map(k => { const v = first.values[k], g = gradeLabel(k, Math.abs(v)); return barRow(k, v, null, g.word, g.color); }).join('')
+        + (PUBLIC ? '' : `<table><tr><th>항목</th><th>평균</th><th>더 높은/치우친 쪽</th><th>정도</th></tr>`
+          + KEYS.map(k => { const v = first.values[k], { word: w, color: c } = gradeLabel(k, Math.abs(v));
+            return `<tr><td>${TH[k].n}</td><td>${fmt(Math.abs(v), 1)}${TH[k].u}</td><td>${Math.abs(v) < 0.05 ? '-' : v > 0 ? '본인 왼쪽' : '본인 오른쪽'}</td><td style="color:${c};font-weight:600">${w}</td></tr>`; }).join('') + `</table>`)
+        + `<p class="muted">점이 가운데에 가까울수록 고른 거예요. 정도는 앱 기준이에요(의료적 판단 아님). 2주차에 3일을 재면 처음과 비교해 보여줘요.</p>` + daysNote
+      : '3장을 찍으면 1회 측정으로 저장해요. 첫 측정이 기준이 돼요.' + daysNote;
+    return;
+  }
+  const lr = done3[done3.length - 1], vp = vsPrevious([done3[0], lr], cs);
+  const vcol = { same: 'var(--sub)', closer: 'var(--goodT)', farther: 'var(--warnT)', recording: 'var(--sub)' };
+  const vsHTML = `<p class="barTitle">처음과 ${lr.week}주차 비교 <span class="muted"><span style="color:var(--band)">○</span> 처음 3일 평균 <span style="color:var(--series)">●</span> ${lr.week}주차 3일 평균</span></p><p class="vsSum">${esc(summaryLine(vp))}</p>` + legend
+    + vp.map(r => barRow(r.key, r.now, r.prev, r.word, vcol[r.state])).join('')
+    + `<p class="muted">점이 가운데에 가까울수록 고른 거예요. 측정 오차보다 작은 차이는 "비슷해요"로 보여줘요. 하루 이틀 사이 작은 흔들림은 자연스러워요.</p>`;
+  const color = { none: 'var(--sub)', pending: 'var(--warnT)', confirmed: 'var(--goodT)', recording: 'var(--sub)' };
+  const full = `<table><tr><th>항목</th><th></th></tr>`
+    + t.map(r => `<tr><td>${esc(r.name)}</td><td style="text-align:left;color:${color[r.status]};font-size:13px">${esc(r.word)}</td></tr>`).join('')
+    + `</table><p class="muted">기준: 처음 3일 평균 (${esc(cs[0].date)}부터) · 측정 오차보다 큰 변화만 변화로 봐요</p>` + daysNote
+    + `<div class="charts">` + t.map(r => `<div><div class="chartTitle">${esc(r.name)}</div>`
+      + itemChart({ name: r.name, unit: r.unit, numbers: false, points: done3.map(s => ({ date: s.date, v: Math.abs(s.values[r.key]) })), band: r.status === 'recording' ? null : r.mdc }) + `</div>`).join('')
+    + `</div><p class="muted">회색 띠 = 측정 오차 범위. 띠 안의 움직임은 변화로 보지 않아요. 정해진 측정 주가 아닐 때 잰 것은 넣지 않아요.</p>`;
+  $('trend').innerHTML = dayHead + nextHTML + `<details class="fullTrend"><summary>균형 6가지 자세히 보기</summary>${vsHTML}</details><details class="fullTrend"><summary>처음부터 전체 변화 보기</summary>${full}</details>`; // 결론은 위 '처음과 지금'에서 한 문장으로(core/journey.js)
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ASK_KEY = 'symm.ask';
+let answers = loadJSON(ASK_KEY, {}, v => typeof v === 'object' && !Array.isArray(v)), lastM = null;
+if (WHO) answers.safeV = SAFE_V; // 예시 사람은 안전 확인까지 마친 상태
+// 운동 후 느낌(core/exercise.js feelOf): 날짜별 한 번, 최근 10개만. 시연 모드에서는 저장하지 않음.
+const FB_KEY = 'symm.exfb', FEEL = [['easy', '쉬웠어요'], ['ok', '적당해요'], ['hard', '힘들었어요'], ['pain', '불편했어요']];
+let exfb = loadJSON(FB_KEY, {}, v => typeof v === 'object' && !Array.isArray(v));
+const saveFb = () => store.setItem(FB_KEY, JSON.stringify(exfb)); // 시연 모드는 store가 메모리
+const today = () => new Date().toLocaleDateString('sv');
+// 공개 시제품(빌드 스크립트가 <html data-public="1">로 표시): 안내문을 보이고, 감수 전 루틴은 숨긴다
+const PUBLIC = document.documentElement.dataset.public === '1';
+if (new URLSearchParams(location.search).get('dev') !== '1') for (const id of ['sumTbl', 'timeInfo', 'csv']) document.getElementById(id).hidden = true; // 시험용 표는 ?dev=1에서만
+const SEEN_KEY = 'symm.seenIntro';
+const APP_NAME = '이브나'; // 앱 이름 확정 2026-12-13 (사장님 결정, 영문 Evena)
+if (PUBLIC) {
+  // 일반 사용자 화면: 안내·사용법을 보이고, 시험용 집계·CSV는 숨긴다 (기록 지우기는 남김 — 안내문 약속)
+  // 사용법은 카메라를 한 번 켠 뒤로는 숨긴다(휴대폰에서 카메라 버튼이 화면 아래로 밀리지 않게). 안내문은 항상 보인다.
+  for (const id of ['sumTbl', 'timeInfo', 'csv', 'shotTbl']) document.getElementById(id).hidden = true;
+  // 처음 쓰는 사람에게 글을 줄인다: 카메라 위 표시는 짧게, 기록이 생기기 전에는 기록·알림 칸을 숨긴다
+   // 사진 한 장의 숫자 표는 숨기고 3장 평균(변화 기록)만 보여준다 — 같은 표가 두 번 나오지 않게
+  document.getElementById('logTitle').textContent = '내 기록';
+  document.title = APP_NAME;
+  // 오프라인·빠른 재방문 (공개판에만 있는 ../sw.js — 개발 화면은 캐시 혼동을 막으려고 쓰지 않는다)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+}
+function renderRoutine(m) {
+  if (PUBLIC) return;
+  lastM = m;
+  const r = buildRoutine(m, answers);
+  $('routine').innerHTML =
+    `<div style="font-size:13px;margin-bottom:8px">${ASK.map(a => `<label style="display:flex;gap:6px;margin:4px 0"><input type="checkbox" data-ask="${a.id}" ${answers[a.id] ? 'checked' : ''}>${esc(a.text)}</label>`).join('')}</div>`
+    + `<p class="muted">약 ${Math.round(r.totalSec / 60)}분 · ${esc(r.measureTips[0])}</p>`
+    + r.exercises.map(e => `<div style="margin:10px 0"><b>${esc(e.title)}</b> <span class="muted">${esc(e.reason)}</span><ol style="margin:4px 0 0;padding-left:18px;font-size:13px">${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>`).join('')
+    + `<h2 style="margin-top:14px">기록만 하는 항목</h2><ul style="padding-left:18px;font-size:13px;margin:0">${r.records.map(x => `<li>${esc(x.name)} — ${esc(x.note)}</li>`).join('')}</ul>`
+    + `<h2 style="margin-top:14px">습관 점검</h2><ul style="padding-left:18px;font-size:13px;margin:0">${r.habits.map(h => `<li>${esc(h.text)}</li>`).join('')}</ul>`
+    + r.notes.map(n => `<p class="muted">${esc(n)}</p>`).join('');
+  $('routineCard').hidden = false;
+  for (const el of $('routine').querySelectorAll('[data-ask]')) el.onchange = () => {
+    answers[el.dataset.ask] = el.checked; store.setItem(ASK_KEY, JSON.stringify(answers)); renderRoutine(lastM);
+  };
+}
+
+const q = new URLSearchParams(location.search);
+const BASE_KEY = 'symm.guide.base', LOG_KEY = 'symm.guide.log';
+const BURST = 8; // 촬영 1장 = 연속 8프레임 측정 평균 (G3 3차 뒤 추가)
+let base = loadJSON(BASE_KEY, null, v => typeof v === 'object' && !Array.isArray(v));
+if (!sessions.length) base = null; // 비교할 기록이 없으면(첫 측정·측정 방법이 바뀜) 첫 촬영이 새 기준
+let log = loadJSON(LOG_KEY, [], Array.isArray).filter(x => x && x.v && Array.isArray(x.issues)); // 값만 저장 (사진 없음)
+let src = null, W = 0, H = 0, running = false, t0 = 0, hold = holder(), lastFrame = null, lastShot = null;
+const small = document.createElement('canvas'), sctx = small.getContext('2d', { willReadFrequently: true });
+const ov = $('ov'), octx = ov.getContext('2d');
+const NAMES = { face:'거리', center:'위치', yaw:'정면', roll:'기울기', pitch:'높이', size:'크기', mouth:'입', expr:'표정', light:'밝기', lightSide:'고른 빛' };
+
+const fmt = (x, d = 2) => Number.isFinite(x) ? x.toFixed(d) : '–';
+const signed = m => (m.side === 'L' ? 1 : -1) * m.v;
+function showBase() { $('baseInfo').textContent = base ? `처음 잰 날: ${base.date}. 두 번째부터 그때와 같은 거리와 높이로 맞춰요.` : sessions.length ? '이 기기에는 촬영 자세 기준이 없어요. 다음에 찍을 때 새로 만들어요.' : '촬영 자세 기준이 아직 없어요. 이 기기에서 처음 찍을 때 만들어져요.'; $('resetBase').disabled = !base;
+  // 붓기는 시간에 따라 달라져서 처음 잰 시간을 알려 준다(막지는 않는다)
+  const h = /[ T](\d\d):\d\d/.exec(base?.date || '')?.[1]; $('sameTime').hidden = !h; if (h) $('sameTime').textContent = `처음에는 ${+h < 12 ? '오전' : '오후'} ${(+h % 12) || 12}시쯤 쟀어요. 비슷한 시간에 재면 붓기의 영향을 줄일 수 있어요.`; }
+
+async function useCamera() {
+  const v = $('vid');
+  if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('insecure'), { name: 'InsecureContext' });
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+  v.srcObject = stream; await v.play(); v.hidden = false;
+  W = v.videoWidth; H = v.videoHeight; src = v;
+}
+
+// 시험용: ?src=사진주소 (&mirror=1 이면 거울 저장 사진을 원본 방향으로 되돌림)
+async function useImage(url, mirrored) {
+  const img = new Image(); img.src = url; await img.decode();
+  const c = $('srcCanvas'), s = Math.min(1, 1280 / Math.max(img.width, img.height));
+  W = c.width = Math.round(img.width * s); H = c.height = Math.round(img.height * s);
+  const x = c.getContext('2d'); if (mirrored) { x.translate(W, 0); x.scale(-1, 1); } x.drawImage(img, 0, 0, W, H);
+  c.hidden = false; src = c;
+}
+
+async function start() {
+  stage('load'); $('start').disabled = true; $('start').textContent = '준비 중…'; $('hint').textContent = '카메라를 준비하고 있어요';
+  try {
+    if (q.get('src')) await useImage(q.get('src'), q.get('mirror') === '1'); else await useCamera();
+  } catch (e) {
+    $('hint').textContent = e.name === 'NotAllowedError' ? '카메라를 켤 수 없어요. 사진을 올려 주세요'
+      : e.name === 'InsecureContext' ? 'https:// 로 시작하는 주소로 열어 주세요'
+      : e.name === 'NotFoundError' ? '카메라를 찾지 못했어요' : '카메라를 켤 수 없어요';
+    $('start').disabled = false; $('start').textContent = '카메라 켜기'; $('upload').classList.add('pri'); $('start').classList.remove('pri');
+    stage('fail', e.name === 'NotAllowedError' ? '브라우저 설정에서 이 주소의 카메라를 허용한 뒤 다시 눌러 주세요. 사진을 올려도 분석할 수 있어요.' : e.name === 'NotReadableError' ? '다른 앱이 카메라를 쓰고 있으면 끄고 다시 눌러 주세요. 사진을 올려도 분석할 수 있어요.' : '사진을 올려도 분석할 수 있어요.'); console.error(e); return;
+  }
+  // 얼굴 인식 파일: 처음 한 번 약 14MB를 받는다(공개판은 그다음부터 기기에 저장된 파일 사용). 실패는 카메라 문제와 따로 알린다.
+  const slow = setInterval(() => { $('hint').textContent = `분석 준비 중이에요${progress.face > 0 && progress.face < 1 ? ' ' + Math.round(progress.face * 100) + '%' : '. 거의 다 됐어요'}`; }, 400);
+  try { await Promise.all([loadFaceVideo(), loadFace()]); }
+  catch (e) { clearInterval(slow); $('hint').textContent = '분석 준비를 마치지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'; $('start').disabled = false; $('start').textContent = '카메라 켜기'; if ($('vid').srcObject) { const h = $('hint').textContent; stopShoot(); $('hint').textContent = h; } stage('fail', '인터넷 연결을 확인하고 다시 눌러 주세요.'); $('title').textContent = '분석을 준비하지 못했어요'; console.error(e); return; }
+  clearInterval(slow);
+  if (viewNow !== '촬영') return stopShoot(); // 준비하는 사이 다른 화면으로 나갔으면 카메라를 끈다
+  $('start').hidden = true;
+  small.width = 320; small.height = Math.round(320 * H / W);
+  ov.width = ov.clientWidth * devicePixelRatio; ov.height = ov.clientHeight * devicePixelRatio;
+  begin();
+}
+
+let tally = coach();
+// 찍힌 순간 알림: 진동(안드로이드) + 짧은 소리 — 전면 카메라로 화면 글씨를 보기 어려울 때를 위해
+let actx = null;
+function cue(good = true) {
+  try { navigator.vibrate?.(good ? 60 : [40, 60, 40]); } catch {}
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.frequency.value = good ? 880 : 330; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.2);
+  } catch {}
+}
+let guide = steady();
+const prog3 = () => { $('prog3').textContent = `${shots.length}/${shotGoal()}`; };
+const SEE_MS = 600, COUNT_MS = 900; // 얼굴이 맞은 채 0.6초 이어지면 3·2·1(0.9초)을 세고 찍는다 (decisions.md 2026-12-16 화면 평가)
+function begin() { prog3(); stage('shoot'); guide = steady(); running = true; hold = holder(SEE_MS + COUNT_MS); tally = coach(); $('coach').hidden = true; t0 = performance.now(); $('again').hidden = true; $('setBase').hidden = true; requestAnimationFrame(loop); }
+
+let lastTs = 0;
+async function loop() {
+  if (!running) return;
+  const ts = Math.max(lastTs + 1, performance.now()); lastTs = ts;
+  const r = await detectVideo(src, ts);
+  sctx.drawImage(src, 0, 0, small.width, small.height);
+  let res = null;
+  if (r) {
+    const f = readFrame(r.face, r.pose, W, H, lightOf(sctx, r.face, small.width, small.height), r.shapes);
+    res = check(f, sessions.length ? base : null); lastFrame = f; // 지난번 비교는 두 번째 측정부터 (DESIGN.md 3장)
+    const h = hold(res.ok && !blinking(r.shapes), ts); // 눈 감은 순간에는 찍지 않는다
+    draw(r.face, res, h.progress); const ms = h.progress * (SEE_MS + COUNT_MS) - SEE_MS; $('count').textContent = res.ok && ms >= 0 ? Math.max(1, 3 - Math.floor(ms / COUNT_MS * 3)) : '';
+    if (h.fire) { running = false; $('count').textContent = $('dir').textContent = ''; return capture(ts); }
+  } else { hold(false, ts); draw(null, null, 0); $('count').textContent = ''; }
+  if (!guide) { requestAnimationFrame(loop); return; } // 방금 띄운 안내를 잠깐 유지
+  const g = guide(guideOf(res), ts);
+  if ($('hint').textContent !== g.text) $('hint').textContent = g.text;
+  $('hint').className = 'hint' + (g.key === 'ok' ? ' ok' : ''); $('dir').textContent = { left: '←', right: '→', up: '↑', down: '↓' }[g.dir] || '';
+  tally.add(res ? res.checks : [{ key: 'face', ok: false }]);
+  const tip = tally.tip(ts - t0);
+  if (tip && $('coach').textContent !== '요령: ' + tip) { $('coach').textContent = '요령: ' + tip; $('coach').hidden = false; }
+  requestAnimationFrame(loop);
+}
+
+// 화면 좌표: object-fit: cover + 좌우 반전 미리보기에 맞춘다
+function mapper() {
+  const cw = ov.width, ch = ov.height, s = Math.max(cw / W, ch / H), ox = (cw - W * s) / 2, oy = (ch - H * s) / 2;
+  return p => [cw - (ox + p.x * W * s), oy + p.y * H * s];
+}
+function draw(face, res, prog) {
+  const cw = ov.width, ch = ov.height; octx.clearRect(0, 0, cw, ch);
+  const cx = cw / 2, cy = ch * 0.46, rx = cw * 0.3, ry = ch * 0.3;
+  octx.lineWidth = 3 * devicePixelRatio; octx.setLineDash([10, 8]);
+  octx.strokeStyle = res?.ok ? '#2E7D5B' : 'rgba(255,255,255,.8)';
+  octx.beginPath(); octx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); octx.stroke(); octx.setLineDash([]);
+  if (prog > 0) { octx.strokeStyle = '#2E7D5B'; octx.lineWidth = 6 * devicePixelRatio; octx.beginPath(); octx.ellipse(cx, cy, rx + 8, ry + 8, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); octx.stroke(); }
+  if (face) {
+    const m = mapper(); octx.fillStyle = 'rgba(255,255,255,.9)';
+    for (const i of [468, 473, 1, 152, 61, 291, 105, 334]) { const [x, y] = m(face[i]); octx.beginPath(); octx.arc(x, y, 2.5 * devicePixelRatio, 0, 7); octx.fill(); }
+  }
+}
+
+async function capture(ts) {
+  const secs = (ts - t0) / 1000;
+  // 연속 BURST 프레임을 각각 측정해 평균한다 (한 프레임의 인식 잡음을 줄임 — docs/decisions.md 「G3 3차」)
+  $('hint').textContent = '그대로 멈춰 주세요… 측정하고 있어요'; stage('check'); $('prog3').textContent = `${shots.length + 1}번째 사진 확인 중`;
+  const burst = [];
+  let c = null;
+  const frames = []; let many = 0;
+  for (let i = 0; i < BURST; i++) { // 먼저 장면만 빠르게 담고(약 0.3초), 분석은 그다음에
+    if (!src) return; // 담는 사이 화면을 나가 카메라가 꺼졌다
+    const ci = document.createElement('canvas'); ci.width = W; ci.height = H;
+    ci.getContext('2d').drawImage(src, 0, 0, W, H); frames.push(ci); // 원본 프레임 = 남이 보는 모습
+    await new Promise(res => setTimeout(res, 40));
+  }
+  for (let i = 0; i < BURST; i++) {
+    const ci = frames[i], ri = await detect(ci), rf = ri && await detect(flipped(ci)); // 원본 + 좌우 반전 (인식 엔진의 좌우 치우침 상쇄)
+    if (ri?.faces > 1) many++;
+    if (ri && rf) {
+      // 판정용 = 고개 각도 보정 값(frontalize), 비교용 = 기존 값(raw) — decisions 「G3 4차」 5차 계획
+      const sh = shotFromLandmarks(frontalize(ri.face, W, H, ri.matrix), W, H), m0 = measure(sh), two = mergeFlip(m0, measure(shotFromLandmarks(frontalize(rf.face, W, H, rf.matrix), W, H)));
+      const mi = { ...m0, ...Object.fromEntries(KEYS.map(k => [k, { v: Math.abs(two.values[k]), side: two.values[k] >= 0 ? 'L' : 'R' }])) };
+      const mr = measure(shotFromLandmarks(ri.face, W, H));
+      if (!quality(sh, mi).length) burst.push({ r: ri, shot: sh, m: mi, raw: mr, gap: two.gap });
+      if (i === Math.floor(BURST / 2) || !c) c = ci;
+    }
+    await new Promise(res => setTimeout(res, 0)); // 화면이 가려져도 멈추지 않게(requestAnimationFrame은 가려지면 멈춘다)
+  }
+  const redo = why => { if (viewNow !== '촬영') return; begin(); guide = null; $('hint').textContent = why; $('hint').className = 'hint'; setTimeout(() => { guide ||= steady(); }, 1500); }; // 다시 찍는 까닭을 1.5초 보여 준다
+  if (many > BURST / 2) return redo('한 명만 나오게 찍어주세요');
+  if (burst.length < Math.ceil(BURST / 2)) return redo('움직임이 있었어요. 다시 찍을게요');
+  const avg = k => burst.reduce((s, b) => s + signed(b.m[k]), 0) / burst.length;
+  const spread = k => { const u = avg(k); return Math.sqrt(burst.reduce((s, b) => s + (signed(b.m[k]) - u) ** 2, 0) / Math.max(1, burst.length - 1)); };
+  const mid = burst[Math.floor(burst.length / 2)];
+  const m = { ...mid.m, ...Object.fromEntries(KEYS.map(k => { const a = avg(k); return [k, { v: Math.abs(a), side: a >= 0 ? 'L' : 'R' }]; })) };
+  const shot = { ...mid.shot, mm: burst.reduce((s, b) => s + b.shot.mm, 0) / burst.length }, issues = quality(mid.shot, mid.m);
+  const poseAvg = k => burst.reduce((s, b) => s + (b.r.pose?.[k] ?? NaN), 0) / burst.length;
+  const r = { pose: { pitch: poseAvg('pitch'), yaw: poseAvg('yaw'), roll: poseAvg('roll') } };
+  lastFace = { img: c, lm: mid.r.face, w: W, h: H };
+  const gap = Object.fromEntries(KEYS.map(k => [k, burst.reduce((s, b) => s + b.gap[k], 0) / burst.length])); // 원본·반전 차이 = 이 장의 불확실성
+  const jitter = Object.fromEntries(KEYS.map(k => [k, spread(k)]));
+  lastShot = { frame: lastFrame, date: localTime() };
+  const url = c.toDataURL('image/jpeg', 0.92);
+  $('shotImg').src = url; $('dl').href = url; $('dl').download = `guide-${Date.now()}.jpg`;
+  // 정도 표시(앱 기준, 논문의 "눈에 띄는 차이" 값 바탕 — 50% 경계는 앱 설계값): 승인 대기 문구 → docs/launch-plan.md
+  $('shotTbl').innerHTML = `<tr><th>항목</th><th>값</th><th>더 높은/치우친 쪽</th><th>정도</th></tr>` + KEYS.map(k => { const { word: w, color: c } = gradeLabel(k, m[k].v);
+    return `<tr><td>${TH[k].n}</td><td>${fmt(m[k].v, 1)}${TH[k].u}</td><td>${m[k].side === 'L' ? '본인 왼쪽' : '본인 오른쪽'}</td><td style="color:${c};font-weight:600">${w}</td></tr>`; }).join('')
+    + `<tr><td colspan="4" class="muted" style="text-align:left">정도는 앱 기준이에요(미용 연구의 '눈에 띄는 차이' 값을 바탕으로 정함). 의료적 판단이 아니에요.</td></tr>`
+    + `<tr><td>걸린 시간</td><td colspan="3">${fmt(secs, 1)}초</td></tr>` + (issues.length ? `<tr><td colspan="4" class="fail">${issues.join(', ')}</td></tr>` : '');
+  $('shotCard').hidden = false;
+  if (!issues.length) {
+    renderRoutine(m);
+    if (!base) { base = { ...lastFrame, date: lastShot.date }; store.setItem(BASE_KEY, JSON.stringify(base)); showBase(); } // 첫 촬영 조건을 기준으로
+    addShot(Object.fromEntries(KEYS.map(k => [k, signed(m[k])])), gap, lastFrame);
+  }
+  log.push({ ver: VERSION, gap, at: lastShot.date, secs, base: !!base, issues, pose: r.pose, mmPerPx: shot.mm, expr: exprOf(lastFrame?.expr), exprDev: exprDev(lastFrame, base), res: `${W}x${H}`, n: burst.length, jitter, raw: Object.fromEntries(KEYS.map(k => [k, burst.reduce((s, b) => s + signed(b.raw[k]), 0) / burst.length])), v: Object.fromEntries(KEYS.map(k => [k, signed(m[k])])) });
+  store.setItem(LOG_KEY, JSON.stringify(log));
+  renderLog();
+  cue(!issues.length); prog3(); if (viewNow !== '촬영') return;
+  if (issues.length) stage('retry'); else if (shots.length) stage('next'); else $('prog3').textContent = '3장 완료';
+  // 3장째면 1회 측정 완료(addShot이 shots를 비운다), 아니면 몇 장째인지
+  $('hint').textContent = issues.length ? '정면을 보고 다시 찍어 주세요'
+    : shots.length === 0 ? `D${dayNumber(sessions)} 측정 완료! 결과를 저장했어요` : shots.length >= SHOTS_PER_SESSION ? '사진끼리 조금 달라요. 한 장만 더 찍어 주세요' : `${shots.length}/${SHOTS_PER_SESSION}장 찍었어요`;
+  $('hint').className = 'hint' + (issues.length ? '' : ' ok');
+  // 다음 행동은 강조 버튼 하나로(평가 12/18: 초록 안내가 버튼처럼 보이고 진짜 버튼은 옅었음)
+  $('again').hidden = false; $('again').textContent = issues.length ? '다시 찍기' : shots.length ? `${shots.length + 1}번째 사진 찍기` : '다시 찍기'; $('again').classList.toggle('pri', !!(issues.length || shots.length));
+  // 공개판: 처음 품질 통과한 사진을 촬영 기준(높이·거리)으로 자동으로 정한다 — 버튼 하나를 줄임
+  if (PUBLIC && !base && !issues.length) { base = { ...lastShot.frame, date: lastShot.date }; store.setItem(BASE_KEY, JSON.stringify(base)); showBase(); }
+  $('setBase').hidden = !!base || PUBLIC;
+  window.__lastCapture = { secs, m, issues, pose: r.pose, frame: lastFrame, n: burst.length, jitter };
+}
+
+function renderLog() {
+  const good = log.filter(x => !x.issues.length);
+  // 기록이 없어도 칸은 보여 준다: 새 기기에서 저장한 기록을 불러와야 하고, 안내문이 '내 기록 지우기'를 가리킨다
+  $('clear').disabled = ![...BACKUP_KEYS, ...OLD_KEYS].some(k => store.getItem(k) != null); $('bkSave').disabled = !log.length && !allSess.length;
+  // 평가(12/18): 측정 기록이 있는데 사진 기록만 세서 "아직 없어요"가 나오던 것 → 측정 횟수를 먼저 센다
+  $('cnt').textContent = allSess.length || log.length ? [allSess.length ? `측정 ${allSess.length}회` : '', log.length ? `사진 ${log.length}장` : ''].filter(Boolean).join(' · ') : '아직 없어요';
+  if (good.length < 2) { $('sumTbl').innerHTML = '<tr><td class="muted">사진별 흔들림은 이 기기에서 사진을 2장 이상 찍으면 보여줘요</td></tr>'; }
+  else {
+    const s = summarize(good.map(x => Object.fromEntries(KEYS.map(k => [k, { v: Math.abs(x.v[k]), side: x.v[k] >= 0 ? 'L' : 'R' }]))));
+    $('sumTbl').innerHTML = `<tr><th>항목</th><th>평균</th><th>흔들림</th><th>기준</th></tr>` + KEYS.map(k => `<tr><td>${TH[k].n}</td><td>${fmt(s[k].mean)}</td><td class="${s[k].pass ? 'pass' : 'fail'}">${fmt(s[k].sd)}</td><td>${fmt(s[k].gate)}</td></tr>`).join('');
+  }
+  const t = log.map(x => x.secs).sort((a, b) => a - b), med = t.length ? (t.length % 2 ? t[(t.length - 1) / 2] : (t[t.length / 2 - 1] + t[t.length / 2]) / 2) : NaN;
+  $('timeInfo').textContent = t.length ? `촬영까지 걸린 시간 중앙값 ${fmt(med, 1)}초 (G3 기준 30초 이하) · 흔들림 기준 = 항목 기준의 1/4` : '';
+  window.__guideLog = { log, median: med };
+}
+
+$('start').onclick = () => {
+  if (!$('browOk').checked) { $('hint').textContent = '눈썹이 보이게 머리를 넘긴 뒤 위 칸에 체크해 주세요'; $('hint').className = 'hint'; $('browOk').focus(); $('browBox').classList.add('ask'); return; }
+  store.setItem(SEEN_KEY, '1');
+  // 아이폰은 사용자가 누른 순간에만 소리를 켤 수 있어, 촬영 알림음 장치를 여기서 미리 연다
+  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.(); } catch {}
+  start();
+};
+$('goShoot').onclick = $('recGo').onclick = () => { location.hash = '촬영'; };
+$('shootBack').onclick = () => { location.hash = ''; };
+// 사진 올려서 분석: 카메라가 안 될 때. 사진은 기기 안에서만 읽는다
+$('upload').onclick = () => $('upFile').click();
+let ups = []; // 올린 사진은 카메라로 찍은 장과 섞지 않는다
+$('upFile').onchange = async () => {
+  const files = [...$('upFile').files]; $('upFile').value = ''; if (!files.length) return;
+  if (running) stopShoot(); stage('up'); $('upload').disabled = $('start').disabled = true; let bad = 0, i = 0;
+  for (const f of files.slice(0, SHOTS_PER_SESSION - ups.length)) {
+    $('hint').textContent = `사진을 분석하고 있어요 (${++i}/${Math.min(files.length, SHOTS_PER_SESSION)})`;
+    try {
+      const c = await toCanvas(f, $('upMir').checked, 1280), r = await detect(c), rf = r?.faces === 1 ? await detect(flipped(c)) : null; if (!rf) { bad++; continue; }
+      const s = shotFromLandmarks(frontalize(r.face, c.width, c.height, r.matrix), c.width, c.height), m = measure(s); if (quality(s, m).length) { bad++; continue; }
+      lastFace = { img: c, lm: r.face, w: c.width, h: c.height }; ups.push(mergeFlip(m, measure(shotFromLandmarks(frontalize(rf.face, c.width, c.height, rf.matrix), c.width, c.height))));
+    } catch (e) { bad++; console.warn(e); }
+  }
+  $('upload').disabled = $('start').disabled = false;
+  if (ups.length >= SHOTS_PER_SESSION) { const list = ups; ups = []; return saveSession(list, 'upload'); } stage('ready');
+  $('hint').textContent = `${bad ? `사진 ${bad}장은 한 사람의 정면 얼굴이 아니라서 뺐어요. ` : ''}사진을 ${SHOTS_PER_SESSION - ups.length}장 더 올려 주세요`;
+};
+$('again').onclick = () => { $('shotCard').hidden = true; $('routineCard').hidden = true; begin(); };
+$('setBase').onclick = () => {
+  if (!lastShot) return;
+  base = { ...lastShot.frame, date: lastShot.date }; store.setItem(BASE_KEY, JSON.stringify(base));
+  $('setBase').hidden = true; showBase();
+};
+$('resetBase').onclick = () => {
+  if (base && !confirm('촬영 기준(높이·거리)을 지울까요? 다음 첫 사진이 새 기준이 돼요. 측정 기록은 그대로예요.')) return;
+  base = null; store.removeItem(BASE_KEY); showBase();
+};
+// 기록 공유 이미지 (core/share.js): 최근 측정의 정도만, 사진 없음. 휴대폰 공유 창 → 안 되면 파일 저장.
+$('shareBtn').onclick = async () => {
+  const s = sessions[sessions.length - 1]; if (!s) return;
+  const rows = KEYS.map(k => { const v = Math.abs(s.values[k]), g = gradeLabel(k, v);
+    return { name: TH[k].n, word: g.word, color: SHARE_COLORS[g.color] || '#6D6780' }; });
+  const svg = shareSVG({ appName: DEMO ? APP_NAME + ' (예시)' : APP_NAME, date: s.date, count: sessions.length, rows });
+  try {
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 1080; c.getContext('2d').drawImage(img, 0, 0);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const file = new File([blob], `이브나-기록-${s.date}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('remindInfo').textContent = '기록 이미지를 저장했어요(사진 없이 숫자만).';
+  } catch (e) { console.error(e); $('remindInfo').textContent = '이미지를 만들지 못했어요. 다시 눌러 주세요.'; }
+};
+// 측정 알림 (.ics → 휴대폰 캘린더). 이번 측정 주에 남은 날수만큼 매일, 그 뒤 2·4·8·12주차에 3일씩.
+function saveICS(opts, name) {
+  const url = location.protocol.startsWith('http') ? location.origin + location.pathname : '';
+  const ics = (opts.sched ? scheduleICS : reminderICS)({ ...opts, url }); if (!ics) return false;
+  const blob = new Blob([ics], { type: 'text/calendar' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return true;
+}
+// 내 일정을 캘린더로: 운동은 정한 시각, 측정은 처음 잰 시각(붓기의 영향을 줄이려고)
+function saveSched(work = true) {
+  const pr = prog();
+  return saveICS({ sched: mySched(), stage: pr.stage, today: today(), doneToday: pr.doneToday, rounds: roundsOf(curS()), measureTime: /[ T](\d\d:\d\d)/.exec(base?.date || '')?.[1] || '', work }, work ? '이브나-내-일정.ics' : '이브나-측정-알림.ics');
+}
+$('remind').onclick = () => {
+  if (mySched()) return void ($('remindInfo').textContent = saveSched(false) ? `내려받은 파일을 열어 캘린더에 추가해 주세요. 내 일정(${schedText(mySched())})의 요일에 맞춰 얼굴 재는 날을 알려줘요.` : '남은 측정 일정이 없어요. 12주 측정까지 마쳤어요.');
+  const nm = nextMeasure(sessions, new Date(), prog().epoch), first = curS()[0]?.date.slice(0, 10) || today(), left = nm?.left || 0;
+  $('remindInfo').textContent = saveICS({ daysLeft: left, week: nm?.week || 0, first }, '이브나-측정-알림.ics')
+    ? `내려받은 파일을 열어 캘린더에 추가해 주세요. ${left ? `내일부터 ${left}일 동안 매일, 그다음부터는 ` : ''}2·4·8·12주차 중 남은 때에 3일씩 알려줘요.` : '남은 측정 일정이 없어요. 12주 측정까지 마쳤어요.';
+};
+// 기록 백업·복원 (core/backup.js). 복원은 지금 기록을 바꾸므로 확인을 받는다.
+$('bkSave').onclick = () => {
+  const blob = new Blob([JSON.stringify(makeBackup(store), null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `이브나-내기록-${localTime().slice(0, 10)}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('bkInfo').textContent = '내 기록을 저장했어요. 새 기기에서 "저장한 기록 불러오기"로 열면 돼요.';
+};
+$('bkLoad').onclick = () => { if (DEMO) { $('bkInfo').textContent = '시연 모드에서는 불러오지 않아요(예시 기록은 저장되지 않아요).'; return; } $('bkFile').click(); };
+$('bkFile').onchange = async () => {
+  const f = $('bkFile').files[0]; $('bkFile').value = ''; if (!f) return;
+  const r = parseBackup(await f.text());
+  if (!r.ok) { $('bkInfo').textContent = r.error; return; }
+  if (!confirm(`저장한 측정 ${r.sessions}회 · 사진 기록 ${r.shots}장으로 지금 기록을 바꿀까요? 지금 기록은 사라져요.`)) return;
+  restoreBackup(store, r.backup); location.reload();
+};
+// 기록 지우기: 되돌릴 수 없으므로 확인. 처리방침 약속대로 이 기기에 저장한 값(측정·촬영 조건·답변)을 모두 지운다.
+$('clear').onclick = () => {
+  if (!confirm('이 기기에 저장된 측정 기록·전후 사진·촬영 기준·답변을 모두 지울까요? 되돌릴 수 없어요. (필요하면 먼저 내 기록을 저장하세요)')) return;
+  for (const k of [...BACKUP_KEYS, SEEN_KEY, ...OLD_KEYS, MIRROR_KEY, PHOTO_KEY]) store.removeItem(k);
+  photoAt = 0; saving = null; if (!DEMO) clearPhotos().catch(e => { console.warn(e); alert('전후 사진을 지우지 못했어요. 다시 눌러 주세요.'); });
+  log = []; allSess = []; sessions = []; shots = []; ups = []; base = null; answers = {}; exfb = {}; exlog = []; resFace = lastFace = null;
+  renderLog(); renderTrend(); showBase();
+};
+$('csv').onclick = () => {
+  const head = ['at', 'secs', 'base', 'issues', 'pitch', 'yaw', 'roll', 'mmPerPx', 'res', 'n', 'exprMax', 'exprName', 'exprDev', 'exprDevName', ...KEYS, ...KEYS.map(k => 'j_' + k), ...KEYS.map(k => 'raw_' + k)];
+  const rows = log.map(x => [x.at, fmt(x.secs, 1), x.base, x.issues.join('/'), fmt(x.pose?.pitch, 1), fmt(x.pose?.yaw, 1), fmt(x.pose?.roll, 1), fmt(x.mmPerPx, 4), x.res ?? '', x.n ?? '',
+    fmt(x.expr?.max, 3), x.expr?.name ?? '', fmt(x.exprDev?.max, 3), x.exprDev?.name ?? '', ...KEYS.map(k => fmt(x.v[k])), ...KEYS.map(k => fmt(x.jitter?.[k])), ...KEYS.map(k => fmt(x.raw?.[k]))]);
+  navigator.clipboard.writeText([head, ...rows].map(r => r.join(',')).join('\n'));
+};
+$('installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; store.setItem(INSTALL_KEY, '1'); showInstall(); };
+$('installClose').onclick = () => { store.setItem(INSTALL_KEY, '1'); showInstall(); };
+showBase(); renderLog(); renderTrend(); showInstall();
+if (q.get('auto') === '1') start(); else { $('hint').textContent = '준비되면 카메라를 켜주세요'; setTimeout(() => { loadFaceVideo().then(loadFace).catch(() => {}); }, 800); } // 첫 화면에서 분석 파일을 미리 받는다
+route(); window.evenaReady = true;
+</script>
+</body>
+</html>
